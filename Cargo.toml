@@ -2,7 +2,9 @@
 name = "tukagu"
 version = "0.2.0"
 edition = "2021"
-publish = false
+description = "Rust SDK for Tukagu desktop license activation, offline validation, and feature checks"
+license = "MIT"
+repository = "https://github.com/bukdu-group/tukagu-rust"
 
 [dependencies]
 libloading = "0.8"
