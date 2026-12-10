@@ -1,0 +1,101 @@
+End User License Agreement (EULA)
+
+{{COMPANY_NAME}}
+
+EULA Version: {{EULA_VERSION}}
+Effective Date: {{EULA_EFFECTIVE_DATE}}
+
+This End User License Agreement ("Agreement") is a legal agreement between you ("you" or "User") and {{COMPANY_NAME}} ("{{COMPANY_SHORT_NAME}}", "we", "us", or "our").
+
+This Agreement governs your use of any software product provided by {{COMPANY_SHORT_NAME}} ("Software"). Certain Software may be subject to additional product-specific terms set forth in one or more Product Addenda included in this document.
+
+If there is any conflict between the Master EULA and a Product Addendum, the Product Addendum controls for that Software.
+
+By installing, copying, or using any Software, you agree to be bound by this Agreement.
+
+MASTER EULA (APPLIES TO ALL PRODUCTS)
+
+1. License Grant
+
+Subject to this Agreement and any applicable Product Addendum, {{COMPANY_SHORT_NAME}} grants you a limited, non-exclusive, non-transferable, non-sublicensable license to install and use the Software for its intended purpose.
+
+You receive a license to use the Software. Ownership stays with {{COMPANY_SHORT_NAME}}.
+
+2. Permitted Use
+
+Permitted uses of each Software are defined in the applicable Product Addendum.
+
+All use must comply with applicable laws and regulations.
+
+3. Restrictions
+
+Unless expressly permitted in a Product Addendum, you may not do any of the following.
+- Use the Software to develop, train, or operate products or services that are substantially similar to or competitive with {{COMPANY_SHORT_NAME}} products
+- Except to the extent applicable law expressly permits such activity notwithstanding this restriction, reverse engineer, decompile, disassemble, or otherwise attempt to derive or reconstruct the source code, internal structure, or implementation of the Software, in whole or in part, whether manually or using automated tools, artificial intelligence systems, or other means. You may not authorize, direct, assist, or knowingly permit any third party to perform these activities, including by providing the Software or any portion of it to a third-party service for that purpose.
+- Modify, adapt, or create derivative works of proprietary components
+- Redistribute, sublicense, rent, lease, or make the Software available to third parties without written authorization
+- Remove or alter proprietary notices or branding
+
+This restriction applies only to use of the Software and does not limit independent development that does not rely on such use.
+
+4. User Data and Privacy
+
+Data handling practices are governed by the applicable Product Addendum and our Privacy Policy available at
+{{PRIVACY_URL}}
+
+5. Updates and Changes
+
+{{COMPANY_SHORT_NAME}} may provide updates or modifications to the Software at its discretion.
+We are not obligated to provide maintenance, support, or updates.
+
+6. Disclaimer of Warranties
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+7. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, {{COMPANY_NAME_UPPER}} SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES.
+
+OUR TOTAL LIABILITY ARISING OUT OF OR RELATING TO THE SOFTWARE SHALL NOT EXCEED THE AMOUNT YOU PAID FOR THE SOFTWARE, OR ZERO IF THE SOFTWARE WAS PROVIDED AT NO CHARGE.
+
+8. Termination
+
+This Agreement is effective until terminated.
+{{COMPANY_SHORT_NAME}} may terminate this Agreement if you violate its terms.
+Upon termination, you must cease all use of the Software and delete all copies.
+
+9. Governing Law
+
+This Agreement is governed by the laws of {{GOVERNING_LAW}}, without regard to conflict-of-law principles.
+
+10. Entire Agreement
+
+This Agreement constitutes the entire agreement between you and {{COMPANY_SHORT_NAME}} regarding the Software and supersedes any prior agreements.
+
+If any provision is found unenforceable, the remaining provisions will remain in effect.
+
+11. Contact Information
+
+{{COMPANY_NAME}}
+Email: {{COMPANY_EMAIL}}
+Website: {{COMPANY_WEBSITE}}
+
+PRODUCT ADDENDUM FOR {{APP_NAME}}
+
+This addendum applies to {{APP_NAME}}.
+
+1. License scope and permitted use
+
+{{PERMITTED_USE}}
+
+2. Payment and renewal terms
+
+{{PAYMENT_TERMS}}
+
+3. Data handling
+
+{{DATA_HANDLING}}
+
+4. Additional product-specific restrictions
+
+{{ADDITIONAL_RESTRICTIONS}}
