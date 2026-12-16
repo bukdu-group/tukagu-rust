@@ -1,34 +1,37 @@
 # Tukagu for Rust
 
 Add license activation, offline validation and paid features to a macOS or
-Windows desktop app. The `tukagu` crate loads the native Tukagu library and
+Windows desktop app. The `tukagu` crate statically links the native Tukagu library and
 provides a blocking Rust API. For Tauri 2 apps, use the
 [Tukagu plugin](https://github.com/bukdu-group/tukagu-tauri).
 
+For a coding agent, give it the [Rust instructions](AGENTS.md) or the
+[C/C++ instructions](cpp/AGENTS.md) together with a prompt like this one.
+
+> Integrate Tukagu following the linked guide. Use my existing product settings,
+> protect export with the export flag, add the verified static SDK to CI, wire
+> final executable signing into the release workflow and test denial and offline startup.
+
 ## Quick start
 
-1. Check [Tukagu Rust releases](https://github.com/bukdu-group/tukagu-rust/releases)
-   for a published crate and native library for your target. Run `cargo add tukagu`
-   in your app crate and match the library to the resolved crate version.
-2. Bundle `libtukagu_core.dylib` (macOS) or `tukagu_core.dll` (Windows).
-   Verify the release checksum and signature before loading it.
-3. On a worker thread, open one client and load the license. Replace the example
-   values with your app ID, app version (positive major), HTTPS origin and public tenant ID.
+1. Follow the [shared CLI instructions](cli/README.md) to install `tukagu-cli`,
+   verify the static archive with `tukagu sdk` and provision the developer key.
+2. Run `cargo add tukagu@=0.4.0` in the app crate. Put the host and trusted issuer root public keys alongside
+   the following source. Use the registered tenant, product and real version.
+3. Call the blocking methods on a worker. Sign and register each executable
+   before its first licensing operation.
 
 ```rust
-use std::path::Path;
 use tukagu::{Client, Config, LicenseState, Settings};
 
-/// # Safety
-/// The caller must supply the absolute path to the trusted, bundled library.
-unsafe fn start(library: &Path) -> tukagu::Result<(Client, LicenseState)> {
+fn start() -> tukagu::Result<(Client, LicenseState)> {
     let config = Config {
         app_id: "com.example.editor".into(),
         app_version: "1.0.0".into(),
         legacy_data_dir: None,
         settings: Settings::v2("https://example.invalid", "your-public-tenant"),
     };
-    let client = unsafe { Client::open(library, config) }?;
+    let client = Client::open(config, include_str!("tukagu-host.pub"), include_str!("tukagu-root.pub"))?;
     let state = client.load()?;
     Ok((client, state))
 }

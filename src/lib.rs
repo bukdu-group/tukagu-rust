@@ -2,7 +2,7 @@
 mod native;
 mod types;
 use serde_json::json;
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 pub use types::*;
 
 /// Copy this template into the host, edit it and replace every placeholder.
@@ -23,15 +23,13 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub struct Client(Arc<native::Native>);
 
 impl Client {
-    /// Open a compiled native core. Load the license separately with load().
-    ///
-    /// # Safety
-    /// Supply an absolute path to a trusted, compatible Tukagu binary bundled
-    /// with your app. Loading arbitrary native code can compromise the process.
-    pub unsafe fn open(library: impl AsRef<Path>, config: Config) -> Result<Self> {
-        Ok(Self(Arc::new(unsafe {
-            native::Native::load(library.as_ref(), &config)
-        }?)))
+    /// Pin both the developer and issuer public keys with include_str!(). Call load() separately.
+    pub fn open(config: Config, host_public_key: &str, root_public_key: &str) -> Result<Self> {
+        Ok(Self(Arc::new(native::Native::load(
+            &config,
+            host_public_key,
+            root_public_key,
+        )?)))
     }
     pub fn load(&self) -> Result<LicenseState> {
         self.0.request(json!({"op":"load"}))

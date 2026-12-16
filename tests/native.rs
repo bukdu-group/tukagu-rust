@@ -1,4 +1,4 @@
-use std::{env, path::PathBuf, time::Duration};
+use std::{path::PathBuf, time::Duration};
 use tukagu::{Client, Config, Eula, Settings};
 
 fn config(dir: &std::path::Path) -> Config {
@@ -36,20 +36,45 @@ impl Drop for TestCache {
 }
 
 fn open(config: Config) -> tukagu::Result<Client> {
-    let path = PathBuf::from(
-        env::var_os("TUKAGU_CORE").expect("Set TUKAGU_CORE to the trusted shared library"),
+    Client::open(config, &"A".repeat(2603), &format!("B{}", "A".repeat(2602)))
+}
+
+// Sign the actual test executable with an ephemeral test-only seed.
+fn signed_client(config: Config, cache: &TestCache) -> Client {
+    use aws_lc_rs::signature::{KeyPair, PqdsaKeyPair, ML_DSA_65_SIGNING};
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
+    use sha2::{Digest, Sha256};
+    let key = PqdsaKeyPair::from_seed(&ML_DSA_65_SIGNING, &[7; 32]).unwrap();
+    let public = B64.encode(key.public_key().as_ref());
+    let hash = format!(
+        "{:x}",
+        Sha256::digest(std::fs::read(std::env::current_exe().unwrap()).unwrap())
     );
-    // SAFETY: the integration test runner supplies the SDK binary under test.
-    unsafe { Client::open(path, config) }
+    let platform = std::env::consts::OS;
+    let message = serde_json::to_vec(&(
+        "tukagu.host.v2",
+        "ML-DSA-65",
+        "tenant-a",
+        &config.app_id,
+        &config.app_version,
+        platform,
+        &hash,
+    ))
+    .unwrap();
+    let mut sig = vec![0; ML_DSA_65_SIGNING.signature_len()];
+    key.sign(&message, &mut sig).unwrap();
+    let doc = serde_json::json!({"schema_version":2,"algorithm":"ML-DSA-65","tenant":"tenant-a","app_id":config.app_id,"version":config.app_version,
+        "platform":platform,"sha256":hash,"public_key":public,"signature":B64.encode(sig)});
+    std::fs::write(cache.0.join(format!("host-{hash}.json")), doc.to_string()).unwrap();
+    Client::open(config, &public, &"A".repeat(2603)).unwrap()
 }
 
 #[test]
-#[ignore = "requires a native library in TUKAGU_CORE"]
 fn empty_install_denies_access_and_signals_state_changes() {
     let dir = tempfile::tempdir().unwrap();
     let cfg = config(dir.path());
-    let _cache = TestCache::create(&cfg);
-    let client = open(cfg).unwrap();
+    let cache = TestCache::create(&cfg);
+    let client = signed_client(cfg, &cache);
     assert!(!client.cached().unwrap().is_licensed);
     assert!(client.eula_status().is_err());
     let listener = client.clone();
@@ -75,7 +100,6 @@ fn empty_install_denies_access_and_signals_state_changes() {
 }
 
 #[test]
-#[ignore = "requires a native library in TUKAGU_CORE"]
 fn acceptance_tracks_the_actual_terms() {
     let dir = tempfile::tempdir().unwrap();
     let mut cfg = config(dir.path());
@@ -105,7 +129,6 @@ fn acceptance_tracks_the_actual_terms() {
 }
 
 #[test]
-#[ignore = "requires a native library in TUKAGU_CORE"]
 fn invalid_settings_fail_at_creation() {
     let dir = tempfile::tempdir().unwrap();
     let mut cfg = config(dir.path());
@@ -117,7 +140,6 @@ fn invalid_settings_fail_at_creation() {
 }
 
 #[test]
-#[ignore = "requires a native library in TUKAGU_CORE"]
 fn login_passes_only_the_browser_url_to_the_host() {
     use std::{
         io::{Read, Write},
@@ -127,10 +149,17 @@ fn login_passes_only_the_browser_url_to_the_host() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let mut cfg = config(dir.path());
     cfg.settings.api_base = format!("http://{}", listener.local_addr().unwrap());
-    cfg.settings.protocol = Some(tukagu::Protocol::V1);
-    cfg.settings.public_tenant_id = None;
-    let _cache = TestCache::create(&cfg);
-    let client = open(cfg).unwrap();
+    let mut legacy = cfg.clone();
+    legacy.settings.protocol = Some(tukagu::Protocol::V1);
+    assert!(open(legacy).is_err());
+    let app_id = cfg.app_id.clone();
+    let url = format!(
+        "{}/api/v2/tenants/tenant-a/local/login?session=demo",
+        cfg.settings.api_base
+    );
+    let expected = url.clone();
+    let cache = TestCache::create(&cfg);
+    let client = signed_client(cfg, &cache);
     let server = std::thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
         stream
@@ -138,8 +167,8 @@ fn login_passes_only_the_browser_url_to_the_host() {
             .unwrap();
         let mut buffer = [0; 4096];
         let bytes = stream.read(&mut buffer).unwrap();
-        assert!(buffer[..bytes].starts_with(b"POST /api/local/start_sso "));
-        let body=serde_json::json!({"login_url":"https://example.invalid/login","activation_id":"id","polling_token":"test-only"}).to_string();
+        assert!(buffer[..bytes].starts_with(b"POST /api/v2/tenants/tenant-a/local/start_sso "));
+        let body=serde_json::json!({"schema_version":2,"public_tenant_id":"tenant-a","app_id":app_id,"expires_at":2000000000,"poll_after_seconds":1,"login_url":url,"activation_id":"id","polling_token":"test-only"}).to_string();
         write!(stream,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
     });
     let mut opened = None;
@@ -147,7 +176,7 @@ fn login_passes_only_the_browser_url_to_the_host() {
         opened = Some(url.to_owned());
         false
     });
-    assert_eq!(opened.as_deref(), Some("https://example.invalid/login"));
+    assert_eq!(opened.as_deref(), Some(expected.as_str()));
     assert!(result.is_err());
     server.join().unwrap();
 }

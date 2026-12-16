@@ -32,35 +32,34 @@ Keep server signing keys and administrative credentials out of the host.
 If a target or required native artifact is unavailable, identify it precisely
 and complete the independent integration work you can verify.
 
-## 2. Add the crate and native library
+## 2. Verify and link the static SDK
 
-1. Check [official releases](https://github.com/bukdu-group/tukagu-rust/releases)
-   for the crate version, supported targets and matching native assets. Prefer
-   the host's compatible pinned version. Otherwise choose a published stable
-   release that covers the requested targets.
-2. Verify the `tukagu` crate on crates.io matches the release and points to
-   [bukdu-group/tukagu-rust](https://github.com/bukdu-group/tukagu-rust).
-   Verify the native package's published checksum and signature. If the
-   release, crate or binary is missing or mismatched, report the exact blocker
-   before adding a dependency or running downloaded code.
-3. Set `TUKAGU_VERSION` to the confirmed numeric release version. From the
-   app crate, run the command below. In a workspace, use the consuming
-   manifest or follow its shared dependency policy. Check the resolved version
-   in the lockfile and include the dependency in CI.
+Follow the [shared release steps](cli/README.md) in the project and its CI.
+For C and C++ use [the CMake adapter](cpp/AGENTS.md). For Rust, pin this
+guide’s 0.4.0 versions. Use macOS arm64 or Intel, or Windows x64 MSVC.
+Install GnuPG, use a reviewed checkout for the CLI, and run the verification
+command before adding the SDK. Never work around a failed signature check.
 
 ```sh
-cargo add "tukagu@=${TUKAGU_VERSION}"
+cargo install --locked --git https://github.com/bukdu-group/tukagu-rust.git --tag v0.4.0 tukagu-cli
+tukagu sdk --version 0.4.0
+cargo add tukagu@=0.4.0
 ```
 
-Package `libtukagu_core.dylib` on macOS or `tukagu_core.dll` on Windows for
-the target CPU architecture. Include the library in the host's signing and
-installer steps. Verify the installed path on each target.
-
-Derive an absolute library path from the trusted application installation.
-Opening it executes native code. Keep the path under native host control and
-reject paths supplied by UI input, network responses or user-selected profiles.
-The wrapper checks ABI 1 when it opens the library. Use matching SDK versions
-even when the ABI number agrees.
+Use the consuming crate’s manifest and commit host lockfile changes. Remove
+obsolete Tukagu library resources and runtime loaders. Pin the issuer’s trusted ML-DSA-65 root
+public key as `tukagu-root.pub`. Obtain it from the operator independently of
+the download. Embed a separate ML-DSA-65 host public key, or provision a
+development pair per the CLI guide. Never generate an issuer key in a host
+integration. For an existing v1 app, set `legacy_data_dir` to the absolute
+path of its old profile containing p1 and p3. Keep the tenant, app ID and
+issuer stable. Test first launch online, retry after interruption, then
+offline launch with the same seat. Keep signing
+secrets out of prompts, source, logs and app resources. Wire `tukagu sign`
+after the host’s last executable mutation and `tukagu publish` into its trusted
+release job before distribution. Preserve native installer and update signing.
+Read the version from the same source used by the host. Test with a disposable
+product. Never upload an unapproved production build.
 
 ## 3. Initialize one client
 
@@ -69,13 +68,9 @@ pool. Keep one long-lived client per server, tenant and app, and share
 `Client::clone()` with services and workers. The clones share state and timers.
 
 ```rust
-use std::path::Path;
 use tukagu::{Client, Config, Eula, Settings};
 
-/// # Safety
-/// The host must verify the bundled library and its absolute path first.
-unsafe fn open_tukagu(
-    library: &Path,
+fn open_tukagu(
     origin: &str,
     tenant: &str,
     app_id: &str,
@@ -90,7 +85,7 @@ unsafe fn open_tukagu(
         legacy_data_dir: None,
         settings,
     };
-    unsafe { Client::open(library, config) }
+    Client::open(config, include_str!("tukagu-host.pub"), include_str!("tukagu-root.pub"))
 }
 ```
 
@@ -177,6 +172,9 @@ insufficient authorization.
 Run the host's build and tests, then launch the packaged app from outside its
 source directory. Use a disposable test product for actions that change seats.
 
+- Confirm the installed executable matches the signed digest. Verify first
+  launch online and offline relaunch. An altered signature or executable must
+  block paid work. Confirm there is no standalone Tukagu runtime dependency.
 - Start unlicensed and attempt paid work directly. Verify the guard returns
   an error before producing a file, dispatching a job or changing data.
 - Activate with the configured method. Verify an allowed operation succeeds

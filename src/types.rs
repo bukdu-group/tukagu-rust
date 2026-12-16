@@ -91,7 +91,7 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// A tenant-scoped client for a new application. Use Auto for a legacy v1 rollout.
+    /// A tenant-scoped client for a new application. Supply legacy_data_dir when upgrading an earlier v1 installation.
     pub fn v2(api_base: impl Into<String>, tenant: impl Into<String>) -> Self {
         Self {
             api_base: api_base.into(),
