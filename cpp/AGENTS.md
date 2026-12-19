@@ -4,7 +4,7 @@ Use this guide in the host project. Identify the registered HTTPS origin,
 public tenant ID, app ID, exact version and paid entry points. Check menu,
 keyboard, worker and command-line paths. Preserve access to recovery and help.
 
-1. Follow the [shared CLI steps](../cli/README.md) locally and in CI.
+1. Follow the [shared CLI steps](https://github.com/bukdu-group/tukagu-cli#readme) locally and in CI.
    Run `tukagu sdk --version 0.4.0` on macOS or Windows x64 MSVC before
    configuring the build. Stop on verification failure. Reuse the developer’s ML-DSA-65
    key or create a development pair outside the repository. Obtain the distinct

@@ -34,14 +34,14 @@ and complete the independent integration work you can verify.
 
 ## 2. Verify and link the static SDK
 
-Follow the [shared release steps](cli/README.md) in the project and its CI.
+Follow the [shared release steps](https://github.com/bukdu-group/tukagu-cli#readme) in the project and its CI.
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). For Rust, pin this
 guide’s 0.4.0 versions. Use macOS arm64 or Intel, or Windows x64 MSVC.
 Install GnuPG, use a reviewed checkout for the CLI, and run the verification
 command before adding the SDK. Never work around a failed signature check.
 
 ```sh
-cargo install --locked --git https://github.com/bukdu-group/tukagu-rust.git --tag v0.4.0 tukagu-cli
+cargo install --locked --git https://github.com/bukdu-group/tukagu-cli.git --tag v0.4.0 tukagu-cli
 tukagu sdk --version 0.4.0
 cargo add tukagu@=0.4.0
 ```

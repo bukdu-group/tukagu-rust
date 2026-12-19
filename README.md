@@ -14,7 +14,7 @@ For a coding agent, give it the [Rust instructions](AGENTS.md) or the
 
 ## Quick start
 
-1. Follow the [shared CLI instructions](cli/README.md) to install `tukagu-cli`,
+1. Follow the [shared CLI instructions](https://github.com/bukdu-group/tukagu-cli#readme) to install `tukagu-cli`,
    verify the static archive with `tukagu sdk` and provision the developer key.
 2. Run `cargo add tukagu@=0.4.0` in the app crate. Put the host and trusted issuer root public keys alongside
    the following source. Use the registered tenant, product and real version.
