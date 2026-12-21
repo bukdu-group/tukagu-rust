@@ -14,12 +14,12 @@ For a coding agent, give it the [Rust instructions](AGENTS.md) or the
 
 ## Quick start
 
-1. Follow the [shared CLI instructions](https://github.com/bukdu-group/tukagu-cli#readme) to install `tukagu-cli`,
-   verify the static archive with `tukagu sdk` and provision the developer key.
-2. Run `cargo add tukagu@=0.4.0` in the app crate. Put the host and trusted issuer root public keys alongside
-   the following source. Use the registered tenant, product and real version.
-3. Call the blocking methods on a worker. Sign and register each executable
-   before its first licensing operation.
+1. Follow the [CLI instructions](https://github.com/bukdu-group/tukagu-cli#readme), then run
+   `tukagu login` and `tukagu setup .` from the application crate.
+2. Setup adds the local Rust SDK and writes two public keys in the project root.
+   Check the issuer key independently. Use the registered tenant, product and real version.
+3. Call the blocking methods on a worker. Run `tukagu register <executable>`
+   after platform signing and before its first licensing operation.
 
 ```rust
 use tukagu::{Client, Config, LicenseState, Settings};
@@ -31,7 +31,7 @@ fn start() -> tukagu::Result<(Client, LicenseState)> {
         legacy_data_dir: None,
         settings: Settings::v2("https://example.invalid", "your-public-tenant"),
     };
-    let client = Client::open(config, include_str!("tukagu-host.pub"), include_str!("tukagu-root.pub"))?;
+    let client = Client::open(config, include_str!("../tukagu-host.pub"), include_str!("../tukagu-root.pub"))?;
     let state = client.load()?;
     Ok((client, state))
 }

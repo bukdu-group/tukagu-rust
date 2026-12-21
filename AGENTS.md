@@ -37,27 +37,25 @@ and complete the independent integration work you can verify.
 Follow the [shared release steps](https://github.com/bukdu-group/tukagu-cli#readme) in the project and its CI.
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). For Rust, pin this
 guide’s 0.4.0 versions. Use macOS arm64 or Intel, or Windows x64 MSVC.
-Install GnuPG, use a reviewed checkout for the CLI, and run the verification
-command before adding the SDK. Never work around a failed signature check.
+Install GnuPG and the CLI from a reviewed checkout. Run the following
+commands in the application crate. In CI use `tukagu setup --core-only`
+before building checked-in dependencies. Never work around failed verification.
 
 ```sh
-cargo install --locked --git https://github.com/bukdu-group/tukagu-cli.git --tag v0.4.0 tukagu-cli
-tukagu sdk --version 0.4.0
-cargo add tukagu@=0.4.0
+tukagu login
+tukagu setup .
 ```
 
-Use the consuming crate’s manifest and commit host lockfile changes. Remove
-obsolete Tukagu library resources and runtime loaders. Pin the issuer’s trusted ML-DSA-65 root
-public key as `tukagu-root.pub`. Obtain it from the operator independently of
-the download. Embed a separate ML-DSA-65 host public key, or provision a
-development pair per the CLI guide. Never generate an issuer key in a host
-integration. For an existing v1 app, set `legacy_data_dir` to the absolute
+Review the public `tukagu.json`, the local dependency under `.tukagu/rust`
+and Cargo lockfile changes. Verify `tukagu-root.pub` against the operator's
+trusted root. Embed it and the separate `tukagu-host.pub` from the project
+root. Keep the host secret outside the repository. Never generate an issuer
+key during integration. For an existing v1 app, set `legacy_data_dir` to the absolute
 path of its old profile containing p1 and p3. Keep the tenant, app ID and
 issuer stable. Test first launch online, retry after interruption, then
 offline launch with the same seat. Keep signing
-secrets out of prompts, source, logs and app resources. Wire `tukagu sign`
-after the host’s last executable mutation and `tukagu publish` into its trusted
-release job before distribution. Preserve native installer and update signing.
+secrets out of prompts, source, logs and app resources. Run `tukagu register <executable>` after the host’s final signing step
+in the trusted release job before distribution. Preserve native installer and update signing.
 Read the version from the same source used by the host. Test with a disposable
 product. Never upload an unapproved production build.
 
@@ -85,7 +83,7 @@ fn open_tukagu(
         legacy_data_dir: None,
         settings,
     };
-    Client::open(config, include_str!("tukagu-host.pub"), include_str!("tukagu-root.pub"))
+    Client::open(config, include_str!("../tukagu-host.pub"), include_str!("../tukagu-root.pub"))
 }
 ```
 

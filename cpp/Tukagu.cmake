@@ -16,7 +16,7 @@ endif()
 set(_tukagu_dir "${CMAKE_CURRENT_BINARY_DIR}/tukagu-0.4.0")
 file(MAKE_DIRECTORY "${_tukagu_dir}")
 add_custom_target(tukagu_verify_sdk
-  COMMAND "${TUKAGU_CLI}" sdk --version 0.4.0 --offline --target "${_tukagu_target}" --out "${_tukagu_dir}"
+  COMMAND "${TUKAGU_CLI}" setup --core-only --version 0.4.0 --offline --target "${_tukagu_target}" --out "${_tukagu_dir}"
   BYPRODUCTS "${_tukagu_dir}/${_tukagu_file}" "${_tukagu_dir}/tukagu.h" "${_tukagu_dir}/ABI.md"
   VERBATIM)
 add_library(Tukagu::Core STATIC IMPORTED GLOBAL)

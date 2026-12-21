@@ -5,16 +5,15 @@ public tenant ID, app ID, exact version and paid entry points. Check menu,
 keyboard, worker and command-line paths. Preserve access to recovery and help.
 
 1. Follow the [shared CLI steps](https://github.com/bukdu-group/tukagu-cli#readme) locally and in CI.
-   Run `tukagu sdk --version 0.4.0` on macOS or Windows x64 MSVC before
-   configuring the build. Stop on verification failure. Reuse the developer’s ML-DSA-65
-   key or create a development pair outside the repository. Obtain the distinct
-   issuer root public key directly from the operator. Compile both public keys
-   into native code, using the unpadded base64url values.
-2. Copy [Tukagu.cmake](Tukagu.cmake) from the same reviewed revision into
-   the host. For CMake 3.20 or later add these lines after the target exists.
+   Run `tukagu login`, then `tukagu setup . --framework cpp --cmake-target my_app`
+   with the real target. In CI use `tukagu setup --core-only`. Stop on verification
+   failure. Confirm the issuer public key independently with the operator.
+   Compile both public keys from the project root into native code using their
+   unpadded base64url values.
+2. For CMake 3.20 or later review these lines added by setup after the target exists.
 
 ```cmake
-include(cmake/Tukagu.cmake)
+include(.tukagu/Tukagu.cmake)
 target_link_libraries(my_app PRIVATE Tukagu::Core)
 ```
 
@@ -31,8 +30,8 @@ target_link_libraries(my_app PRIVATE Tukagu::Core)
    `resume`. Immediately before each paid operation call `require_license`
    or `require_feature` with its feature name. Only proceed on an `ok` response
    with `is_licensed` true. Join workers before `tukagu_destroy`. Use RAII in C++.
-5. Hook `tukagu sign` into the host release pipeline after platform signing,
-   then `tukagu publish` in the authorized release job. Never bundle keys,
+5. Run `tukagu register <executable> --version <version>` after platform signing
+   in the authorized release job. Never bundle keys,
    manage tokens or a separate Tukagu runtime. Test the installed executable,
    first online verification, offline reopen, tampering, license denial and
    expiry. Report any missing release credentials or untested targets.

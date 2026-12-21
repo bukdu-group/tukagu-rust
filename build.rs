@@ -9,7 +9,8 @@ fn main() {
     // and always use a fresh extraction from the signed archive.
     let status = Command::new("tukagu")
         .args([
-            "sdk",
+            "setup",
+            "--core-only",
             "--offline",
             "--version",
             env!("CARGO_PKG_VERSION"),
@@ -19,10 +20,10 @@ fn main() {
         ])
         .arg(&out)
         .status()
-        .expect("Install the matching tukagu-cli and run tukagu sdk");
+        .expect("Install the matching tukagu-cli and run tukagu setup --core-only");
     assert!(
         status.success(),
-        "Tukagu SDK verification failed. Run tukagu sdk --target {target}"
+        "Tukagu SDK verification failed. Run tukagu setup --core-only --target {target}"
     );
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=tukagu_core");
