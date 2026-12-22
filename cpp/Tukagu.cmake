@@ -13,10 +13,17 @@ elseif(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT CMAKE_SYSTEM_PROCESSOR MATCH
 else()
   message(FATAL_ERROR "Tukagu supports macOS and Windows x64 MSVC")
 endif()
-set(_tukagu_dir "${CMAKE_CURRENT_BINARY_DIR}/tukagu-0.4.0")
+# Resolve the application's pin even when CMake builds out of tree.
+if(NOT DEFINED TUKAGU_PROJECT)
+  set(TUKAGU_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
+if(NOT EXISTS "${TUKAGU_PROJECT}/tukagu.json")
+  message(FATAL_ERROR "Run tukagu setup or set TUKAGU_PROJECT to the app root.")
+endif()
+set(_tukagu_dir "${CMAKE_CURRENT_BINARY_DIR}/tukagu")
 file(MAKE_DIRECTORY "${_tukagu_dir}")
 add_custom_target(tukagu_verify_sdk
-  COMMAND "${TUKAGU_CLI}" setup --core-only --version 0.4.0 --offline --target "${_tukagu_target}" --out "${_tukagu_dir}"
+  COMMAND "${TUKAGU_CLI}" setup "${TUKAGU_PROJECT}" --core-only --offline --abi 3 --target "${_tukagu_target}" --out "${_tukagu_dir}"
   BYPRODUCTS "${_tukagu_dir}/${_tukagu_file}" "${_tukagu_dir}/tukagu.h" "${_tukagu_dir}/ABI.md"
   VERBATIM)
 add_library(Tukagu::Core STATIC IMPORTED GLOBAL)

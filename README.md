@@ -12,12 +12,23 @@ For a coding agent, give it the [Rust instructions](AGENTS.md) or the
 > protect export with the export flag, add the verified static SDK to CI, wire
 > final executable signing into the release workflow and test denial and offline startup.
 
+## Core version
+
+Setup pins the signed native core in `tukagu.json` at the application crate.
+Commit that file and `.tukagu/`. Run `tukagu setup --core-only` there
+before CI builds. Use `tukagu setup --upgrade` for a newer compatible
+core. The CLI, Rust crate and Tauri plugin have independent versions.
+For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
+absolute path of the directory containing `tukagu.json` before running Cargo.
+
 ## Quick start
 
 1. Follow the [CLI instructions](https://github.com/bukdu-group/tukagu-cli#readme), then run
    `tukagu login` and `tukagu setup .` from the application crate.
 2. Setup adds the local Rust SDK and writes two public keys in the project root.
    Check the issuer key independently. Use the registered tenant, product and real version.
+   Embed both public keys at compile time. End users need neither key files
+   nor environment variables.
 3. Call the blocking methods on a worker. Run `tukagu register <executable>`
    after platform signing and before its first licensing operation.
 
@@ -41,5 +52,9 @@ If `state.is_licensed` is false, call `client.control()?` to choose browser sign
 or key activation. Before paid work, call `client.require_license()?` or
 `client.require_feature("export")?` for a specific entitlement.
 
-[Runnable example](examples/status.rs) · [Client API](src/lib.rs) ·
+The [terminal example](examples/status.rs) uses the project directory resolved
+by the SDK build script to find both public files. If you copy the example into
+your app’s `src/main.rs`, use the relative paths shown above.
+
+[Client API](src/lib.rs) ·
 [EULA template](templates/eula.txt) · [Agent integration guide](AGENTS.md)

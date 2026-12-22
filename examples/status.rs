@@ -7,11 +7,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         legacy_data_dir: None,
         settings: Settings::v2("https://example.invalid", "example-tenant"),
     };
-    let key =
-        option_env!("TUKAGU_HOST_PUBLIC_KEY").ok_or("Set TUKAGU_HOST_PUBLIC_KEY at build time")?;
-    let root =
-        option_env!("TUKAGU_ROOT_PUBLIC_KEY").ok_or("Set TUKAGU_ROOT_PUBLIC_KEY at build time")?;
-    let client = Client::open(config, key, root)?;
+    let client = Client::open(
+        config,
+        include_str!(concat!(env!("TUKAGU_PROJECT"), "/tukagu-host.pub")),
+        include_str!(concat!(env!("TUKAGU_PROJECT"), "/tukagu-root.pub")),
+    )?;
     let state = client.load()?;
     println!(
         "Protocol {}. Licensed = {}",

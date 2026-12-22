@@ -5,22 +5,43 @@ fn main() {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     println!("cargo:rerun-if-env-changed=TUKAGU_CACHE");
     println!("cargo:rerun-if-changed=build.rs");
-    // No network or signing secrets during cargo build. Verify before linking,
-    // and always use a fresh extraction from the signed archive.
+    // Cargo runs this script in the adapter crate, including for Tauri.
+    // Vendored adapters live in <project>/.tukagu/rust. Registry builds need
+    // the host's path because Cargo does not expose the consuming crate here.
+    println!("cargo:rerun-if-env-changed=TUKAGU_PROJECT");
+    let crate_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let project = if crate_dir.ends_with(".tukagu/rust") {
+        crate_dir.parent().unwrap().parent().unwrap().to_path_buf()
+    } else {
+        env::var_os("TUKAGU_PROJECT")
+            .map(PathBuf::from)
+            .unwrap_or(crate_dir)
+    };
+    // SDK examples embed the public files from the same app as the core pin.
+    println!("cargo:rustc-env=TUKAGU_PROJECT={}", project.display());
+    let pin = project.join("tukagu.json");
+    assert!(
+        pin.is_file(),
+        "Missing {}. Run tukagu setup or set TUKAGU_PROJECT to the absolute app root.",
+        pin.display()
+    );
+    println!("cargo:rerun-if-changed={}", pin.display());
+
     let status = Command::new("tukagu")
+        .arg("setup")
+        .arg(project)
         .args([
-            "setup",
             "--core-only",
             "--offline",
-            "--version",
-            env!("CARGO_PKG_VERSION"),
+            "--abi",
+            "3",
             "--target",
             &target,
             "--out",
         ])
         .arg(&out)
         .status()
-        .expect("Install the matching tukagu-cli and run tukagu setup --core-only");
+        .expect("Install tukagu-cli and run tukagu setup --core-only in the app root");
     assert!(
         status.success(),
         "Tukagu SDK verification failed. Run tukagu setup --core-only --target {target}"
