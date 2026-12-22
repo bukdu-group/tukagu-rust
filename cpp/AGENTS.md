@@ -4,12 +4,25 @@ Use this guide in the host project. Identify the registered HTTPS origin,
 public tenant ID, app ID, exact version and paid entry points. Check menu,
 keyboard, worker and command-line paths. Preserve access to recovery and help.
 
-1. Follow the [shared CLI steps](https://tukagu.com/developers/#cli) locally and in CI.
-   Run `tukagu login`, then `tukagu setup . --cmake-target my_app`
-   with the real target. Commit `tukagu.json`, both public keys and the CMake
-   hook. Exclude `.tukagu/core/` from Git. CMake runs `tukagu verify` offline.
-   In CI run
-   `tukagu setup` from the app root before building. For a different
+Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
+Run `tukagu --version` and install the verified CLI and GnuPG if missing.
+Run the commands yourself. Reuse the existing business, session and product.
+For signup and login, use a local interactive terminal (request a TTY).
+Run `tukagu account create` for a new business and `tukagu login` when
+authorization is needed. Use both commands without extra flags. Let the CLI
+open the default browser and the developer complete signup or approval.
+Do not launch or control the browser yourself. Never use browser automation
+or Computer Use. If the CLI cannot open the page, share the printed URL.
+Keep the code out of chat. If the terminal is hidden, have the developer
+run login in their own terminal. Use `tukagu product create`
+with explicit flags only for a confirmed new product.
+
+1. Run `tukagu setup . --app APP_ID --cmake-target my_app --non-interactive`
+   with the registered ID and real target. Add `--tenant TENANT_ID` for
+   multiple businesses. Run `tukagu verify .`. Commit `tukagu.json`, both public
+   keys and the CMake hook. Exclude `.tukagu/core/` from Git. CMake runs
+   `tukagu verify` offline. On a configured checkout or in CI run
+   `tukagu setup . --non-interactive` without login. For a different
    CMake source directory, set `-DTUKAGU_PROJECT=/absolute/app/root`.
    Reserve `tukagu update` for requested core updates. Stop on
    verification failure. Confirm the issuer public key independently with the operator.
