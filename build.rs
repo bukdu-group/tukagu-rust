@@ -2,8 +2,6 @@ use std::{env, path::PathBuf, process::Command};
 
 fn main() {
     let target = env::var("TARGET").unwrap();
-    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    println!("cargo:rerun-if-env-changed=TUKAGU_CACHE");
     println!("cargo:rerun-if-changed=build.rs");
     // Cargo runs this script in the adapter crate, including for Tauri.
     // Vendored adapters live in <project>/.tukagu/rust. Registry builds need
@@ -27,24 +25,23 @@ fn main() {
     );
     println!("cargo:rerun-if-changed={}", pin.display());
 
+    let platform = match target.as_str() {
+        "aarch64-apple-darwin" | "x86_64-apple-darwin" => "universal-apple-darwin",
+        "x86_64-pc-windows-msvc" => "x86_64-pc-windows-msvc",
+        _ => panic!("Unsupported Tukagu target {target}"),
+    };
+    let out = project.join(".tukagu/core").join(platform);
+    println!("cargo:rerun-if-changed={}", out.display());
     let status = Command::new("tukagu")
-        .arg("setup")
-        .arg(project)
-        .args([
-            "--core-only",
-            "--offline",
-            "--abi",
-            "3",
-            "--target",
-            &target,
-            "--out",
-        ])
-        .arg(&out)
+        .arg("verify")
+        .arg(&project)
+        .args(["--abi", "3", "--target", &target])
         .status()
-        .expect("Install tukagu-cli and run tukagu setup --core-only in the app root");
+        .expect("Install the signed Tukagu CLI on PATH from https://tukagu.com/developers/#cli");
     assert!(
         status.success(),
-        "Tukagu SDK verification failed. Run tukagu setup --core-only --target {target}"
+        "Core verification failed. Check the error above and run tukagu setup --target {target} in {}",
+        project.display()
     );
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=tukagu_core");

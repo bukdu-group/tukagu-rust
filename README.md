@@ -15,15 +15,18 @@ For a coding agent, give it the [Rust instructions](AGENTS.md) or the
 ## Core version
 
 Setup pins the signed native core in `tukagu.json` at the application crate.
-Commit that file and `.tukagu/`. Run `tukagu setup --core-only` there
-before CI builds. Use `tukagu setup --upgrade` for a newer compatible
-core. The CLI, Rust crate and Tauri plugin have independent versions.
+Commit that file, both public keys and the adapter sources under `.tukagu/`.
+Leave the generated `.tukagu/core/` directory out of Git. In CI run
+`tukagu setup` at the same root to restore the pin without signing in.
+Cargo runs `tukagu verify` offline before linking the static library.
+Use `tukagu update` only to change the pin. The CLI, Rust crate and Tauri
+plugin have independent versions.
 For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
 absolute path of the directory containing `tukagu.json` before running Cargo.
 
 ## Quick start
 
-1. Follow the [CLI instructions](https://github.com/bukdu-group/tukagu-cli#readme), then run
+1. Follow the [CLI instructions](https://tukagu.com/developers/#cli), then run
    `tukagu login` and `tukagu setup .` from the application crate.
 2. Setup adds the local Rust SDK and writes two public keys in the project root.
    Check the issuer key independently. Use the registered tenant, product and real version.

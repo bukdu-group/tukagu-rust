@@ -4,12 +4,14 @@ Use this guide in the host project. Identify the registered HTTPS origin,
 public tenant ID, app ID, exact version and paid entry points. Check menu,
 keyboard, worker and command-line paths. Preserve access to recovery and help.
 
-1. Follow the [shared CLI steps](https://github.com/bukdu-group/tukagu-cli#readme) locally and in CI.
-   Run `tukagu login`, then `tukagu setup . --framework cpp --cmake-target my_app`
-   with the real target. Commit the core pin in `tukagu.json`. In CI run
-   `tukagu setup --core-only` from the app root before building. For a different
+1. Follow the [shared CLI steps](https://tukagu.com/developers/#cli) locally and in CI.
+   Run `tukagu login`, then `tukagu setup . --cmake-target my_app`
+   with the real target. Commit `tukagu.json`, both public keys and the CMake
+   hook. Exclude `.tukagu/core/` from Git. CMake runs `tukagu verify` offline.
+   In CI run
+   `tukagu setup` from the app root before building. For a different
    CMake source directory, set `-DTUKAGU_PROJECT=/absolute/app/root`.
-   Reserve `tukagu setup --upgrade` for requested core updates. Stop on
+   Reserve `tukagu update` for requested core updates. Stop on
    verification failure. Confirm the issuer public key independently with the operator.
    At build time, read `tukagu-host.pub` and `tukagu-root.pub` from the project
    root, trim trailing line endings and embed their unpadded base64url values

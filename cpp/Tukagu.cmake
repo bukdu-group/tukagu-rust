@@ -1,6 +1,9 @@
 # Include this file before target_link_libraries(my_app PRIVATE Tukagu::Core).
 include_guard(GLOBAL)
-find_program(TUKAGU_CLI NAMES tukagu REQUIRED)
+find_program(TUKAGU_CLI NAMES tukagu)
+if(NOT TUKAGU_CLI)
+  message(FATAL_ERROR "Install the signed Tukagu CLI on PATH from https://tukagu.com/developers/#cli")
+endif()
 if(APPLE AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
   set(_tukagu_target universal-apple-darwin)
   set(_tukagu_file libtukagu_core.a)
@@ -20,11 +23,13 @@ endif()
 if(NOT EXISTS "${TUKAGU_PROJECT}/tukagu.json")
   message(FATAL_ERROR "Run tukagu setup or set TUKAGU_PROJECT to the app root.")
 endif()
-set(_tukagu_dir "${CMAKE_CURRENT_BINARY_DIR}/tukagu")
-file(MAKE_DIRECTORY "${_tukagu_dir}")
+get_filename_component(TUKAGU_PROJECT "${TUKAGU_PROJECT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+set(_tukagu_dir "${TUKAGU_PROJECT}/.tukagu/core/${_tukagu_target}")
+if(NOT EXISTS "${_tukagu_dir}/${_tukagu_file}" OR NOT EXISTS "${_tukagu_dir}/tukagu.h")
+  message(FATAL_ERROR "Missing core. Run tukagu setup --target ${_tukagu_target} in ${TUKAGU_PROJECT}")
+endif()
 add_custom_target(tukagu_verify_sdk
-  COMMAND "${TUKAGU_CLI}" setup "${TUKAGU_PROJECT}" --core-only --offline --abi 3 --target "${_tukagu_target}" --out "${_tukagu_dir}"
-  BYPRODUCTS "${_tukagu_dir}/${_tukagu_file}" "${_tukagu_dir}/tukagu.h" "${_tukagu_dir}/ABI.md"
+  COMMAND "${TUKAGU_CLI}" verify "${TUKAGU_PROJECT}" --abi 3 --target "${_tukagu_target}"
   VERBATIM)
 add_library(Tukagu::Core STATIC IMPORTED GLOBAL)
 add_dependencies(Tukagu::Core tukagu_verify_sdk)
