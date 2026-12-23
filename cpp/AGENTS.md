@@ -1,12 +1,12 @@
 # Integrate Tukagu into a C or C++ desktop application
 
-Use this guide in the host project. Identify the registered HTTPS origin,
-app ID, exact version and paid entry points. Read the tenant ID from
-`tukagu.json` after setup. Check menu,
-keyboard, worker and command-line paths. Preserve access to recovery and help.
+Use this guide in the host project. Identify the registered app ID, exact
+version and paid entry points. Use `https://tukagu.com` and read the tenant ID
+from `tukagu.json` after setup. Check menu, keyboard, worker and command-line
+paths. Preserve access to recovery and help.
 
 Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version`. Use a verified CLI 0.5.0 or newer and install GnuPG if missing.
+Run `tukagu --version`. Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
 Run the commands locally. Reuse the existing business, session and product.
 First setup, product creation and registration open the default browser
 automatically when needed. Leave the command running while the developer
@@ -16,15 +16,16 @@ Never control the browser, use Computer Use or share codes or credentials.
 Reserve `--non-interactive` for CI or a configured checkout.
 Use `tukagu product create` with explicit flags only for a confirmed new product.
 
-1. Run `tukagu setup . --app APP_ID --cmake-target my_app`
-   with the registered ID and real target. Add `--tenant TENANT_ID` for
+1. Run `tukagu setup . --app APP_ID` with the registered ID. Add
+   `--cmake-target NAME` if setup cannot identify a single executable.
+   Add `--tenant TENANT_ID` for
    multiple businesses. Run `tukagu verify .`. Commit `tukagu.json`, both public
    keys and the CMake hook. Exclude `.tukagu/core/` from Git. CMake runs
    `tukagu verify` offline. On a configured checkout or in CI run
    `tukagu setup . --non-interactive` without login. For a different
    CMake source directory, set `-DTUKAGU_PROJECT=/absolute/app/root`.
    Reserve `tukagu update` for requested core updates. Stop on
-   verification failure. Confirm the issuer public key independently with the operator.
+   verification failure. Setup automatically verifies the tukagu.com issuer key.
    At build time, read `tukagu-host.pub` and `tukagu-root.pub` from the project
    root, trim trailing line endings and embed their unpadded base64url values
    as `hostPublicKey` and `rootPublicKey`, respectively.

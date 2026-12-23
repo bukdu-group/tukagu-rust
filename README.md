@@ -29,7 +29,7 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
 1. Follow the [CLI instructions](https://tukagu.com/developers/#cli), then run
    `tukagu setup .` from the application crate. Approve access in the browser if asked.
 2. Setup adds the local Rust SDK and writes two public keys in the project root.
-   Check the issuer key independently. Use the registered tenant, product and real version.
+   Use the registered tenant, product and real version.
    Embed both public keys at compile time. End users need neither key files
    nor environment variables.
 3. Call the blocking methods on a worker. Run `tukagu register <executable>`
@@ -43,7 +43,7 @@ fn start() -> tukagu::Result<(Client, LicenseState)> {
         app_id: "com.example.editor".into(),
         app_version: "1.0.0".into(),
         legacy_data_dir: None,
-        settings: Settings::v2("https://example.invalid", "your-public-tenant"),
+        settings: Settings::v2("https://tukagu.com", "your-public-tenant"),
     };
     let client = Client::open(config, include_str!("../tukagu-host.pub"), include_str!("../tukagu-root.pub"))?;
     let state = client.load()?;

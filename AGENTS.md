@@ -22,7 +22,6 @@ to this guide. Run Cargo commands in the consuming crate.
 
 | Input | What to check |
 | --- | --- |
-| Server origin | HTTPS scheme and host, with optional port. Omit API paths, credentials, query and fragment. |
 | Public tenant ID | Let the CLI select a sole business and read its ID from `tukagu.json`. The client accepts 1–128 ASCII letters, digits, dots, underscores or hyphens. |
 | App ID and version | Use the exact registered ID and the actual app version. The major version must be positive. |
 | Access policy | Establish whether the whole app or selected operations are paid. Use the product's exact feature names. |
@@ -35,7 +34,7 @@ and complete the independent integration work you can verify.
 ## 2. Verify and link the static SDK
 
 Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version`. Use a verified CLI 0.5.0 or newer and install GnuPG if missing.
+Run `tukagu --version`. Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
 Run the commands locally. Reuse the existing business, session and product.
 First setup, product creation and registration open the default browser
 automatically when needed. Leave the command running while the developer
@@ -63,8 +62,8 @@ tukagu verify .
 ```
 
 Review the public `tukagu.json`, the local dependency under `.tukagu/rust`
-and Cargo lockfile changes. Verify `tukagu-root.pub` against the operator's
-trusted root. Embed it and the separate `tukagu-host.pub` from the project
+and Cargo lockfile changes. Setup automatically verifies the tukagu.com
+issuer key. Embed `tukagu-root.pub` and `tukagu-host.pub` from the project
 root. Keep the host secret outside the repository. Never generate an issuer
 key during integration. For an existing v1 app, set `legacy_data_dir` to the absolute
 path of its old profile containing p1 and p3. Keep the tenant, app ID and
@@ -85,13 +84,12 @@ pool. Keep one long-lived client per server, tenant and app, and share
 use tukagu::{Client, Config, Eula, Settings};
 
 fn open_tukagu(
-    origin: &str,
     tenant: &str,
     app_id: &str,
     version: &str,
     terms: Option<Eula>,
 ) -> tukagu::Result<Client> {
-    let mut settings = Settings::v2(origin, tenant);
+    let mut settings = Settings::v2("https://tukagu.com", tenant);
     settings.eula = terms;
     let config = Config {
         app_id: app_id.into(),
