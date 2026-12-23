@@ -1,25 +1,13 @@
 # Integrate Tukagu into a C or C++ desktop application
 
-For the [Hello from Tukagu walkthrough](https://tukagu.com/developers.md#hello-from-tukagu),
-follow its order and use this guide for the integration details. Show each
-command before running it. Start with explicit CLI login, then let the
-developer try the app before adding licensing. Create an `activation_key`
-product and use `tukagu license grant --app APP_ID --email EMAIL --send-email`
-once with the confirmed recipient. Show the example EULA before the greeting.
-Set the EULA in the client configuration. Use `eula_status` and `eula_accept`
-for the agreement. Prompt privately in the `activate` subcommand and call
-`activate_key`.
-Keep keys out of chat, commands and logs. Gate only color in native code.
-Have the developer try the locked feature and activate in the registered
-binary without opening a browser.
-
 Use this guide in the host project. Identify the registered app ID, exact
 version and paid entry points. Use `https://tukagu.com` and read the tenant ID
 from `tukagu.json` after setup. Check menu, keyboard, worker and command-line
 paths. Preserve access to recovery and help.
 
-Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version`. Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
+Check `tukagu --version`. For installation or command help, fetch the
+[CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
+Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
 Run the commands locally. Reuse the existing business, session and product.
 First setup, product creation and registration open the default browser
 automatically when needed. Leave the command running while the developer
@@ -57,8 +45,11 @@ target_link_libraries(my_app PRIVATE Tukagu::Core)
    Use the host’s JSON library to encode configuration and parse each response.
    Reject null pointers, malformed JSON, error envelopes and denied states.
    Release every response using `tukagu_free` even on errors.
-4. On a worker call `load`. Start browser sign-in via `start_login` or use the
-   activation-key flow if unlicensed. Observe `wait_for_change` and forward
+4. If the client configuration includes an EULA, check `eula_status` and call
+   `eula_accept` only after explicit agreement. Call `load` on a worker.
+   For activation, use `start_login` for browser sign-in or `activate_key` with
+   the email and key entered privately. Keep keys out of arguments and logs.
+   Observe `wait_for_change` and forward
    `resume`. Immediately before each paid operation call `require_license`
    or `require_feature` with its feature name. Only proceed on an `ok` response
    with `is_licensed` true. Join workers before `tukagu_destroy`. Use RAII in C++.
