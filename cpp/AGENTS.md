@@ -1,5 +1,18 @@
 # Integrate Tukagu into a C or C++ desktop application
 
+For the [Hello from Tukagu walkthrough](https://tukagu.com/developers.md#hello-from-tukagu),
+follow its order and use this guide for the integration details. Show each
+command before running it. Start with explicit CLI login, then let the
+developer try the app before adding licensing. Create an `activation_key`
+product and use `tukagu license grant --app APP_ID --email EMAIL --send-email`
+once with the confirmed recipient. Show the example EULA before the greeting.
+Set the EULA in the client configuration. Use `eula_status` and `eula_accept`
+for the agreement. Prompt privately in the `activate` subcommand and call
+`activate_key`.
+Keep keys out of chat, commands and logs. Gate only color in native code.
+Have the developer try the locked feature and activate in the registered
+binary without opening a browser.
+
 Use this guide in the host project. Identify the registered app ID, exact
 version and paid entry points. Use `https://tukagu.com` and read the tenant ID
 from `tukagu.json` after setup. Check menu, keyboard, worker and command-line
