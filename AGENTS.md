@@ -23,7 +23,7 @@ to this guide. Run Cargo commands in the consuming crate.
 | Input | What to check |
 | --- | --- |
 | Server origin | HTTPS scheme and host, with optional port. Omit API paths, credentials, query and fragment. |
-| Public tenant ID | Use the registered, case-sensitive ID. The client accepts 1–128 ASCII letters, digits, dots, underscores or hyphens. |
+| Public tenant ID | Let the CLI select a sole business and read its ID from `tukagu.json`. The client accepts 1–128 ASCII letters, digits, dots, underscores or hyphens. |
 | App ID and version | Use the exact registered ID and the actual app version. The major version must be positive. |
 | Access policy | Establish whether the whole app or selected operations are paid. Use the product's exact feature names. |
 | Optional agreement | Obtain approved text, version, app and company names, and any change summary. |
@@ -35,17 +35,15 @@ and complete the independent integration work you can verify.
 ## 2. Verify and link the static SDK
 
 Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version` and install the verified CLI and GnuPG if missing.
-Run the commands yourself. Reuse the existing business, session and product.
-For signup and login, use a local interactive terminal (request a TTY).
-Run `tukagu account create` for a new business and `tukagu login` when
-authorization is needed. Use both commands without extra flags. Let the CLI
-open the default browser and the developer complete signup or approval.
-Do not launch or control the browser yourself. Never use browser automation
-or Computer Use. If the CLI cannot open the page, share the printed URL.
-Keep the code out of chat. If the terminal is hidden, have the developer
-run login in their own terminal. Use `tukagu product create`
-with explicit flags only for a confirmed new product.
+Run `tukagu --version`. Use a verified CLI 0.5.0 or newer and install GnuPG if missing.
+Run the commands locally. Reuse the existing business, session and product.
+First setup, product creation and registration open the default browser
+automatically when needed. Leave the command running while the developer
+signs in on this computer, creates a business if needed and clicks Authorize.
+If the browser does not open, share the printed Tukagu approval URL.
+Never control the browser, use Computer Use or share codes or credentials.
+Reserve `--non-interactive` for CI or a configured checkout.
+Use `tukagu product create` with explicit flags only for a confirmed new product.
 
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). Use macOS arm64 or
 Intel, or Windows x64 MSVC. Setup records the compatible native core in
@@ -60,7 +58,7 @@ multiple businesses. On a configured checkout or in CI, omit `--app`
 and `--tenant` and restore the pinned core without login.
 
 ```sh
-tukagu setup . --app APP_ID --non-interactive
+tukagu setup . --app APP_ID
 tukagu verify .
 ```
 

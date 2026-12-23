@@ -1,23 +1,22 @@
 # Integrate Tukagu into a C or C++ desktop application
 
 Use this guide in the host project. Identify the registered HTTPS origin,
-public tenant ID, app ID, exact version and paid entry points. Check menu,
+app ID, exact version and paid entry points. Read the tenant ID from
+`tukagu.json` after setup. Check menu,
 keyboard, worker and command-line paths. Preserve access to recovery and help.
 
 Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version` and install the verified CLI and GnuPG if missing.
-Run the commands yourself. Reuse the existing business, session and product.
-For signup and login, use a local interactive terminal (request a TTY).
-Run `tukagu account create` for a new business and `tukagu login` when
-authorization is needed. Use both commands without extra flags. Let the CLI
-open the default browser and the developer complete signup or approval.
-Do not launch or control the browser yourself. Never use browser automation
-or Computer Use. If the CLI cannot open the page, share the printed URL.
-Keep the code out of chat. If the terminal is hidden, have the developer
-run login in their own terminal. Use `tukagu product create`
-with explicit flags only for a confirmed new product.
+Run `tukagu --version`. Use a verified CLI 0.5.0 or newer and install GnuPG if missing.
+Run the commands locally. Reuse the existing business, session and product.
+First setup, product creation and registration open the default browser
+automatically when needed. Leave the command running while the developer
+signs in on this computer, creates a business if needed and clicks Authorize.
+If the browser does not open, share the printed Tukagu approval URL.
+Never control the browser, use Computer Use or share codes or credentials.
+Reserve `--non-interactive` for CI or a configured checkout.
+Use `tukagu product create` with explicit flags only for a confirmed new product.
 
-1. Run `tukagu setup . --app APP_ID --cmake-target my_app --non-interactive`
+1. Run `tukagu setup . --app APP_ID --cmake-target my_app`
    with the registered ID and real target. Add `--tenant TENANT_ID` for
    multiple businesses. Run `tukagu verify .`. Commit `tukagu.json`, both public
    keys and the CMake hook. Exclude `.tukagu/core/` from Git. CMake runs

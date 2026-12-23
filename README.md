@@ -27,7 +27,7 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
 ## Quick start
 
 1. Follow the [CLI instructions](https://tukagu.com/developers/#cli), then run
-   `tukagu login` and `tukagu setup .` from the application crate.
+   `tukagu setup .` from the application crate. Approve access in the browser if asked.
 2. Setup adds the local Rust SDK and writes two public keys in the project root.
    Check the issuer key independently. Use the registered tenant, product and real version.
    Embed both public keys at compile time. End users need neither key files
