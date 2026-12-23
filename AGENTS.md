@@ -35,15 +35,19 @@ and complete the independent integration work you can verify.
 
 Check `tukagu --version`. For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
-Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
-Run the commands locally. Reuse the existing business, session and product.
-First setup, product creation and registration open the default browser
-automatically when needed. Leave the command running while the developer
-signs in on this computer, creates a business if needed and clicks Authorize.
-If the browser does not open, share the printed Tukagu approval URL.
-Never control the browser, use Computer Use or share codes or credentials.
-Reserve `--non-interactive` for CI or a configured checkout.
-Use `tukagu product create` with explicit flags only for a confirmed new product.
+Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
+For first setup, reuse the session, business and product already confirmed
+in this workflow. Skip discovery for a configured checkout.
+
+If needed, run `tukagu login` and wait for the developer to click Authorize.
+On a headless machine, have them run `tukagu login --no-browser` privately.
+Never control the browser or share codes or credentials.
+For discovery, run `tukagu business list` first. If empty, offer a trial
+with `tukagu business create --trial` or help them accept an invitation.
+Wait for confirmation and list again. Use a sole business automatically.
+For several, ask by name and run `tukagu business select "NAME"`.
+Run `tukagu product list` before creating anything. Use `tukagu product create`
+with explicit flags only for a confirmed new product.
 
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). Use macOS arm64 or
 Intel, or Windows x64 MSVC. Setup records the compatible native core in
@@ -53,9 +57,8 @@ Run these commands in the application crate. Cargo runs `tukagu verify` offline.
 Commit the public keys and adapters. Exclude `.tukagu/core/` from Git.
 Stop on verification failure.
 
-Use the confirmed app ID for first setup. Add `--tenant TENANT_ID` for
-multiple businesses. On a configured checkout or in CI, omit `--app`
-and `--tenant` and restore the pinned core without login.
+Use the confirmed app ID for first setup. On a configured checkout or in CI,
+omit `--app` and `--tenant` and restore the pinned core without login.
 
 ```sh
 tukagu setup . --app APP_ID
