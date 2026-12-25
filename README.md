@@ -51,6 +51,12 @@ fn start() -> tukagu::Result<(Client, LicenseState)> {
 }
 ```
 
+Core stores license state under the OS data directory in
+`<appId>/licensing/<namespace>`. For a custom root, set
+`config.settings.license_data_dir = Some(absolute_path)` on a mutable config
+before opening the client. The SDK adds the issuer, tenant and app namespace.
+`legacy_data_dir` only identifies the previous profile for import.
+
 If `state.is_licensed` is false, call `client.control()?` to choose browser sign-in
 or key activation. Before paid work, call `client.require_license()?` or
 `client.require_feature("export")?` for a specific entitlement.

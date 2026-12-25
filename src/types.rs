@@ -82,6 +82,9 @@ pub enum Control {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Settings {
     pub api_base: String,
+    /// Absolute license storage root. Defaults to the app's licensing directory.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license_data_dir: Option<PathBuf>,
     pub public_tenant_id: Option<String>,
     pub protocol: Option<Protocol>,
     pub license_control_type: Option<Control>,
@@ -95,6 +98,7 @@ impl Settings {
     pub fn v2(api_base: impl Into<String>, tenant: impl Into<String>) -> Self {
         Self {
             api_base: api_base.into(),
+            license_data_dir: None,
             public_tenant_id: Some(tenant.into()),
             protocol: Some(Protocol::V2),
             license_control_type: None,

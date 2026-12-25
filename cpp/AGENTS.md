@@ -45,6 +45,9 @@ target_link_libraries(my_app PRIVATE Tukagu::Core)
    exact tenant, app, version, compiled `hostPublicKey` and `rootPublicKey`
    and protocol `v2`. For a v1 upgrade pass the old absolute profile path
    in `legacyDataDir` and verify the same seat is retained after going online.
+   Storage defaults to `<OS data directory>/<appId>/licensing/<namespace>`.
+   To override the root, pass an absolute `licenseDataDir` in the creation JSON.
+   Core appends the namespace to that path.
    Use the host’s JSON library to encode configuration and parse each response.
    Reject null pointers, malformed JSON, error envelopes and denied states.
    Release every response using `tukagu_free` even on errors.

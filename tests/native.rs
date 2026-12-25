@@ -2,18 +2,20 @@ use std::{path::PathBuf, time::Duration};
 use tukagu::{Client, Config, Eula, Settings};
 
 fn config(dir: &std::path::Path) -> Config {
+    let mut settings = Settings::v2("https://example.invalid", "tenant-a");
+    settings.license_data_dir = Some(dir.join("licenses"));
     Config {
         app_id: format!(
             "com.example.sdk-test.{}",
             dir.file_name().unwrap().to_string_lossy()
         ),
         app_version: "1.2.0".into(),
-        legacy_data_dir: Some(dir.to_owned()),
-        settings: Settings::v2("https://example.invalid", "tenant-a"),
+        legacy_data_dir: Some(dir.join("previous-profile")),
+        settings,
     }
 }
 
-// Own only the unique test namespace we created. The actual SDK chooses its OS path.
+// Keep the cache and any test manifests inside the test's temporary directory.
 struct TestCache(PathBuf);
 
 impl TestCache {
@@ -21,17 +23,10 @@ impl TestCache {
         use sha2::{Digest, Sha256};
         let tenant = cfg.settings.public_tenant_id.as_deref().unwrap_or("");
         let scope = format!("{}\x1f{tenant}\x1f{}", cfg.settings.api_base, cfg.app_id);
-        let base = dirs::data_local_dir().unwrap().join("tukagu");
-        std::fs::create_dir_all(&base).unwrap();
+        let base = cfg.settings.license_data_dir.as_ref().unwrap();
         let path = base.join(format!("{:x}", Sha256::digest(scope.as_bytes())));
-        std::fs::create_dir(&path).unwrap();
+        std::fs::create_dir_all(&path).unwrap();
         Self(path)
-    }
-}
-
-impl Drop for TestCache {
-    fn drop(&mut self) {
-        std::fs::remove_dir_all(&self.0).unwrap();
     }
 }
 
@@ -103,7 +98,7 @@ fn empty_install_denies_access_and_signals_state_changes() {
 fn acceptance_tracks_the_actual_terms() {
     let dir = tempfile::tempdir().unwrap();
     let mut cfg = config(dir.path());
-    let _cache = TestCache::create(&cfg);
+    let cache = TestCache::create(&cfg);
     cfg.settings.eula = Some(Eula {
         app_name: "Editor".into(),
         company_name: "Example".into(),
@@ -115,6 +110,8 @@ fn acceptance_tracks_the_actual_terms() {
         let client = open(cfg.clone()).unwrap();
         assert!(!client.eula_status().unwrap().accepted);
         assert!(client.eula_accept().unwrap().accepted);
+        assert!(cache.0.join("EULA.json").is_file());
+        assert!(!cfg.legacy_data_dir.as_ref().unwrap().exists());
     }
     assert!(open(cfg.clone()).unwrap().eula_status().unwrap().accepted);
     cfg.settings
@@ -137,6 +134,24 @@ fn invalid_settings_fail_at_creation() {
     let mut cfg = config(dir.path());
     cfg.legacy_data_dir = Some("relative".into());
     assert!(open(cfg).is_err());
+    let mut cfg = config(dir.path());
+    cfg.settings.license_data_dir = Some("relative".into());
+    assert!(open(cfg).is_err());
+}
+
+#[test]
+fn storage_setting_uses_native_json_name_and_is_optional() {
+    let path = std::env::temp_dir().join("licenses");
+    let mut settings = Settings::v2("https://example.invalid", "tenant-a");
+    assert!(serde_json::to_value(&settings)
+        .unwrap()
+        .get("licenseDataDir")
+        .is_none());
+    settings.license_data_dir = Some(path.clone());
+    let value = serde_json::to_value(&settings).unwrap();
+    assert_eq!(value["licenseDataDir"], serde_json::json!(path));
+    let restored: Settings = serde_json::from_value(value).unwrap();
+    assert_eq!(restored.license_data_dir, Some(path));
 }
 
 #[test]
@@ -161,6 +176,17 @@ fn login_passes_only_the_browser_url_to_the_host() {
     let cache = TestCache::create(&cfg);
     let client = signed_client(cfg, &cache);
     let server = std::thread::spawn(move || {
+        // A valid cached manifest permits offline startup when the registry is down.
+        let (mut check, _) = listener.accept().unwrap();
+        let mut request = [0; 2048];
+        let count = check.read(&mut request).unwrap();
+        assert!(request[..count].starts_with(b"GET /api/v2/tenants/tenant-a/apps/"));
+        write!(
+            check,
+            "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )
+        .unwrap();
+        drop(check);
         let (mut stream, _) = listener.accept().unwrap();
         stream
             .set_read_timeout(Some(Duration::from_secs(5)))

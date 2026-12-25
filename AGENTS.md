@@ -107,8 +107,10 @@ fn open_tukagu(
 
 Use the host's normal error type to propagate failures. On initialization
 failure show a recoverable error and keep paid operations disabled. The core
-owns the per-user cache and device credential. Let it manage both across
-launches and profile changes.
+owns the per-user cache and device credential. License files default to
+`<OS data directory>/<appId>/licensing/<namespace>`. For a custom root set
+`settings.license_data_dir = Some(absolute_path)`. Use one root for all
+processes that share the same license. Keep `legacy_data_dir` for imports only.
 
 ## 4. Resolve startup in order
 
