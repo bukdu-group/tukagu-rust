@@ -24,12 +24,16 @@ if(NOT EXISTS "${TUKAGU_PROJECT}/tukagu.json")
   message(FATAL_ERROR "Run tukagu setup or set TUKAGU_PROJECT to the app root.")
 endif()
 get_filename_component(TUKAGU_PROJECT "${TUKAGU_PROJECT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-set(_tukagu_dir "${TUKAGU_PROJECT}/.tukagu/core/${_tukagu_target}")
-if(NOT EXISTS "${_tukagu_dir}/${_tukagu_file}" OR NOT EXISTS "${_tukagu_dir}/tukagu.h")
-  message(FATAL_ERROR "Missing core. Run tukagu setup in ${TUKAGU_PROJECT}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${TUKAGU_PROJECT}/tukagu.json")
+execute_process(
+  COMMAND "${TUKAGU_CLI}" verify "${TUKAGU_PROJECT}" --abi 3 --target "${_tukagu_target}" --print-path
+  RESULT_VARIABLE _tukagu_status OUTPUT_VARIABLE _tukagu_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT _tukagu_status STREQUAL "0" OR NOT IS_ABSOLUTE "${_tukagu_dir}")
+  message(FATAL_ERROR "Update the CLI and run tukagu setup in ${TUKAGU_PROJECT}")
 endif()
+file(TO_CMAKE_PATH "${_tukagu_dir}" _tukagu_dir)
 add_custom_target(tukagu_verify_sdk
-  COMMAND "${TUKAGU_CLI}" verify "${TUKAGU_PROJECT}" --abi 3 --target "${_tukagu_target}"
+  COMMAND "${TUKAGU_CLI}" verify "${TUKAGU_PROJECT}" --abi 3 --target "${_tukagu_target}" --expected-dir "${_tukagu_dir}"
   VERBATIM)
 add_library(Tukagu::Core STATIC IMPORTED GLOBAL)
 add_dependencies(Tukagu::Core tukagu_verify_sdk)

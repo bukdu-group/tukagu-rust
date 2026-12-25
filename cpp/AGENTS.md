@@ -5,7 +5,8 @@ version and paid entry points. Use `https://tukagu.com` and read the tenant ID
 from `tukagu.json` after setup. Check menu, keyboard, worker and command-line
 paths. Preserve access to recovery and help.
 
-Check `tukagu --version`. For installation or command help, fetch the
+Check `tukagu --version` and confirm `tukagu key --help` includes `add`.
+For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
 Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
 For first setup, reuse the session, business and product already confirmed
@@ -24,7 +25,7 @@ with explicit flags only for a confirmed new product.
 1. Run `tukagu setup . --app APP_ID` with the registered ID. Add
    `--cmake-target NAME` if setup cannot identify a single executable.
    Run `tukagu verify .`. Commit `tukagu.json`, both public
-   keys and the CMake hook. Exclude `.tukagu/core/` from Git. CMake runs
+   keys and the CMake hook. Core is shared per user. CMake runs
    `tukagu verify` offline. On a configured checkout or in CI run
    `tukagu setup . --non-interactive` without login. For a different
    CMake source directory, set `-DTUKAGU_PROJECT=/absolute/app/root`.

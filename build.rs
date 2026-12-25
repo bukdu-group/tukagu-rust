@@ -25,24 +25,28 @@ fn main() {
     );
     println!("cargo:rerun-if-changed={}", pin.display());
 
-    let platform = match target.as_str() {
-        "aarch64-apple-darwin" | "x86_64-apple-darwin" => "universal-apple-darwin",
-        "x86_64-pc-windows-msvc" => "x86_64-pc-windows-msvc",
-        _ => panic!("Unsupported Tukagu target {target}"),
-    };
-    let out = project.join(".tukagu/core").join(platform);
-    println!("cargo:rerun-if-changed={}", out.display());
-    let status = Command::new("tukagu")
+    // Use the exact directory that passed offline verification for this pin.
+    let verified = Command::new("tukagu")
         .arg("verify")
         .arg(&project)
-        .args(["--abi", "3", "--target", &target])
-        .status()
+        .args(["--abi", "3", "--target", &target, "--print-path"])
+        .output()
         .expect("Install the signed Tukagu CLI on PATH from https://tukagu.com/developers/#cli");
     assert!(
-        status.success(),
-        "Core verification failed. Check the error above and run tukagu setup in {}",
-        project.display()
+        verified.status.success(),
+        "Core verification failed. Update the CLI and run tukagu setup in {}.\n{}",
+        project.display(),
+        String::from_utf8_lossy(&verified.stderr)
     );
+    let path = std::str::from_utf8(&verified.stdout)
+        .expect("Invalid Core path")
+        .trim_end();
+    let out = PathBuf::from(path);
+    assert!(
+        out.is_absolute() && !path.contains(['\n', '\r']) && out.is_dir(),
+        "Invalid verified Core directory"
+    );
+    println!("cargo:rerun-if-changed={}", out.display());
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=tukagu_core");
     match target.as_str() {
