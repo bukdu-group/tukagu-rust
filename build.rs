@@ -40,7 +40,7 @@ fn main() {
         .expect("Install the signed Tukagu CLI on PATH from https://tukagu.com/developers/#cli");
     assert!(
         status.success(),
-        "Core verification failed. Check the error above and run tukagu setup --target {target} in {}",
+        "Core verification failed. Check the error above and run tukagu setup in {}",
         project.display()
     );
     println!("cargo:rustc-link-search=native={}", out.display());

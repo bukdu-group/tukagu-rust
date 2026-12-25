@@ -52,7 +52,7 @@ with explicit flags only for a confirmed new product.
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). Use macOS arm64 or
 Intel, or Windows x64 MSVC. Setup records the compatible native core in
 `tukagu.json`. Keep that pin independent of the Rust crate version. Run
-`tukagu update` only for an explicitly requested core upgrade.
+`tukagu update --core-only` only for an explicitly requested core upgrade.
 Run these commands in the application crate. Cargo runs `tukagu verify` offline.
 Commit the public keys and adapters. Exclude `.tukagu/core/` from Git.
 Stop on verification failure.

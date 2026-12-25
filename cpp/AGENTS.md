@@ -28,7 +28,7 @@ with explicit flags only for a confirmed new product.
    `tukagu verify` offline. On a configured checkout or in CI run
    `tukagu setup . --non-interactive` without login. For a different
    CMake source directory, set `-DTUKAGU_PROJECT=/absolute/app/root`.
-   Reserve `tukagu update` for requested core updates. Stop on
+   Reserve `tukagu update --core-only` for requested core updates. Stop on
    verification failure. Setup automatically verifies the tukagu.com issuer key.
    At build time, read `tukagu-host.pub` and `tukagu-root.pub` from the project
    root, trim trailing line endings and embed their unpadded base64url values

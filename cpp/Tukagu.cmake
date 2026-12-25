@@ -26,7 +26,7 @@ endif()
 get_filename_component(TUKAGU_PROJECT "${TUKAGU_PROJECT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 set(_tukagu_dir "${TUKAGU_PROJECT}/.tukagu/core/${_tukagu_target}")
 if(NOT EXISTS "${_tukagu_dir}/${_tukagu_file}" OR NOT EXISTS "${_tukagu_dir}/tukagu.h")
-  message(FATAL_ERROR "Missing core. Run tukagu setup --target ${_tukagu_target} in ${TUKAGU_PROJECT}")
+  message(FATAL_ERROR "Missing core. Run tukagu setup in ${TUKAGU_PROJECT}")
 endif()
 add_custom_target(tukagu_verify_sdk
   COMMAND "${TUKAGU_CLI}" verify "${TUKAGU_PROJECT}" --abi 3 --target "${_tukagu_target}"
