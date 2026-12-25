@@ -12,16 +12,18 @@ For a coding agent, give it the [Rust instructions](AGENTS.md) or the
 > protect export with the export flag, add the verified static SDK to CI, wire
 > final executable signing into the release workflow and test denial and offline startup.
 
-## Core version
+## Core and SDK versions
 
-Setup pins the signed native core in `tukagu.json` at the application crate.
-Commit that file, both public keys and the adapter sources under `.tukagu/`.
-Core versions are shared across projects for the current user. In CI run
-`tukagu setup` at the same root to restore the pin without signing in.
-Cargo runs `tukagu verify` offline before linking the static library.
-Use `tukagu update --core-only` to upgrade Core or `tukagu use X.Y.Z` to
-select an exact version. The CLI, Rust crate and Tauri
-plugin have independent versions.
+Setup pins Core and the SDK independently in `tukagu.json`. Commit that file,
+both public keys, dependency changes and the updated `.gitignore`. Keep
+generated files and links under `.tukagu/` local. Run `tukagu setup` on
+each build machine before installing frontend dependencies or building.
+A configured checkout needs no login. Cargo runs `tukagu verify` offline.
+Use `tukagu update core` or `tukagu update sdk` to upgrade one component,
+or `tukagu update` for both. To pin an exact version use `tukagu use core X.Y.Z`
+or `tukagu use sdk X.Y.Z`. The SDK version covers Rust, Tauri and CMake.
+The CLI updates separately with `tukagu update cli`.
+
 For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
 absolute path of the directory containing `tukagu.json` before running Cargo.
 

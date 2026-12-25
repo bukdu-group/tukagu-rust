@@ -33,7 +33,7 @@ and complete the independent integration work you can verify.
 
 ## 2. Verify and link the static SDK
 
-Check `tukagu --version` and confirm `tukagu key --help` includes `add`.
+Check `tukagu --version` and confirm `tukagu install --help` lists `core` and `sdk`.
 For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
 Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
@@ -53,9 +53,10 @@ with explicit flags only for a confirmed new product.
 For C and C++ use [the CMake adapter](cpp/AGENTS.md). Use macOS arm64 or
 Intel, or Windows x64 MSVC. Setup records the compatible native core in
 `tukagu.json`. Keep that pin independent of the Rust crate version. Run
-`tukagu update --core-only` only for an explicitly requested core upgrade.
+`tukagu update core` only for an explicitly requested core upgrade.
 Run these commands in the application crate. Cargo runs `tukagu verify` offline.
-Commit the public keys and adapters. Core installations are shared per user.
+Commit the public keys, both pins in `tukagu.json` and `.gitignore` changes.
+Keep generated `.tukagu/` adapters local. Use `tukagu update sdk` for requested SDK updates.
 Stop on verification failure.
 
 Use the confirmed app ID for first setup. On a configured checkout or in CI,
