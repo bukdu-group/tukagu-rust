@@ -19,10 +19,11 @@ both public keys, dependency changes and the updated `.gitignore`. Keep
 generated files and links under `.tukagu/` local. Run `tukagu setup` on
 each build machine before installing frontend dependencies or building.
 A configured checkout needs no login. Cargo runs `tukagu verify` offline.
-Use `tukagu update core` or `tukagu update sdk` to upgrade one component,
-or `tukagu update` for both. To pin an exact version use `tukagu use core X.Y.Z`
-or `tukagu use sdk X.Y.Z`. The SDK version covers Rust, Tauri and CMake.
-The CLI updates separately with `tukagu update cli`.
+Run `tukagu update` in the project to update the CLI, Core and SDK together.
+Outside a project it updates only the CLI. To update one component, use
+`tukagu update cli`, `tukagu update core` or `tukagu update sdk`.
+To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
+The SDK version covers Rust, Tauri and CMake.
 
 For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
 absolute path of the directory containing `tukagu.json` before running Cargo.
