@@ -2,10 +2,10 @@
 
 Add license activation, offline validation and paid features to a macOS or
 Windows desktop app. The `tukagu` crate statically links the native Tukagu library and
-provides a blocking Rust API. For Tauri 2 apps, use the
-[Tukagu plugin](https://github.com/bukdu-group/tukagu-tauri).
+provides a blocking Rust API. For Tauri 2 apps, run `tukagu setup` at the app root to install the Tauri SDK.
 
-Give a coding agent the [Rust instructions](AGENTS.md) and a prompt like this one.
+After `tukagu setup` and `tukagu verify`, give a coding agent the installed
+`.tukagu/AGENTS.md` and a prompt like this one.
 
 > Integrate Tukagu following the linked guide. Use my existing product settings,
 > protect export with the export flag, add the verified static SDK to CI, wire
@@ -23,7 +23,7 @@ Outside a project it updates only the CLI. To update one component, use
 `tukagu update cli`, `tukagu update core` or `tukagu update sdk`.
 To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
 The CLI selects the SDK for your project. Rust, Tauri and C/C++ each have
-their own version. For C/C++ projects, use [Tukagu for C and C++](https://github.com/bukdu-group/tukagu-cpp).
+their own version. Setup downloads signed SDK archives from [Tukagu releases](https://github.com/bukdu-group/tukagu-releases/releases).
 
 With Core 0.7.0 and SDK 0.5.0 or later, `replacement_required` can include
 multiple entries in `result.devices`. Ask the user which device to replace.
@@ -75,4 +75,4 @@ by the SDK build script to find both public files. If you copy the example into
 your app’s `src/main.rs`, use the relative paths shown above.
 
 [Client API](src/lib.rs) ·
-[EULA template](templates/eula.txt) · [Agent integration guide](AGENTS.md)
+[EULA template](templates/eula.txt) · [SDK releases](https://github.com/bukdu-group/tukagu-releases/releases)

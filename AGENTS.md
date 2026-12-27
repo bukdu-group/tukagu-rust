@@ -10,7 +10,7 @@ to this guide. Run Cargo commands in the consuming crate.
   state management, UI or command dispatch, lifecycle hooks and packaging steps.
   Look for existing licensing and reuse the host's integration points.
 - If the app uses Tauri 2, follow the
-  [Tauri integration guide](https://github.com/bukdu-group/tukagu-tauri/blob/main/AGENTS.md).
+  Tauri guide installed by `tukagu setup` at the app root in `.tukagu/AGENTS.md`.
   Its plugin manages the Rust client. Use this guide directly for other Rust
   desktop apps on macOS and Windows.
 - Identify which operations need a license and which require a particular
@@ -33,10 +33,13 @@ and complete the independent integration work you can verify.
 
 ## 2. Verify and link the static SDK
 
-Check `tukagu --version` and confirm `tukagu install --help` lists `core` and `sdk`.
+This guide ships with the signed SDK in `.tukagu/AGENTS.md`. After setup,
+run `tukagu verify .` before using it. If setup and verification just
+succeeded, continue with the integration steps below.
+Check `tukagu --version` and confirm `tukagu install --help` lists `--framework`.
 For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
-Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
+Use the latest signed CLI and install GnuPG if missing.
 For first setup, reuse the session, business and product already confirmed
 in this workflow. Skip discovery for a configured checkout.
 
@@ -50,7 +53,6 @@ For several, ask by name and run `tukagu business select "NAME"`.
 Run `tukagu product list` before creating anything. Use `tukagu product create`
 with explicit flags only for a confirmed new product.
 
-For C and C++ use the [CMake integration guide](https://github.com/bukdu-group/tukagu-cpp/blob/main/AGENTS.md).
 Use macOS arm64 or Intel, or Windows x64 MSVC. Setup records the compatible native core in
 `tukagu.json`. Keep that pin independent of the Rust crate version. Run
 `tukagu update core` only for an explicitly requested core upgrade.
@@ -130,7 +132,7 @@ processes that share the same license. Keep `legacy_data_dir` for imports only.
    load its state can be the unlicensed default. Treat `license_status` as
    display text. Timestamps such as `offline_until` are Unix seconds.
 
-To configure terms, copy [the template](templates/eula.txt) or use
+To configure terms, copy the template at `.tukagu/rust/templates/eula.txt` or use
 `tukagu::EULA_TEMPLATE` as a starting point. Have the developer finalize it.
 Build `Eula { app_name, company_name, version, text, change_summary }` from
 the rendered agreement and remove every template placeholder. Changes to the
@@ -215,5 +217,5 @@ cargo test -p "$APP_CRATE"
 
 Report the changed host files, guarded operations, target platforms tested,
 checks that passed and any missing inputs or unverified scenarios. Use
-[the client methods](src/lib.rs) and [public types](src/types.rs) to resolve
+`.tukagu/rust/src/lib.rs` and `.tukagu/rust/src/types.rs` to resolve
 questions about signatures for the selected version.
