@@ -50,8 +50,8 @@ For several, ask by name and run `tukagu business select "NAME"`.
 Run `tukagu product list` before creating anything. Use `tukagu product create`
 with explicit flags only for a confirmed new product.
 
-For C and C++ use [the CMake adapter](cpp/AGENTS.md). Use macOS arm64 or
-Intel, or Windows x64 MSVC. Setup records the compatible native core in
+For C and C++ use the [CMake integration guide](https://github.com/bukdu-group/tukagu-cpp/blob/main/AGENTS.md).
+Use macOS arm64 or Intel, or Windows x64 MSVC. Setup records the compatible native core in
 `tukagu.json`. Keep that pin independent of the Rust crate version. Run
 `tukagu update core` only for an explicitly requested core upgrade.
 Run these commands in the application crate. Cargo runs `tukagu verify` offline.

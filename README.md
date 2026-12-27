@@ -5,8 +5,7 @@ Windows desktop app. The `tukagu` crate statically links the native Tukagu libra
 provides a blocking Rust API. For Tauri 2 apps, use the
 [Tukagu plugin](https://github.com/bukdu-group/tukagu-tauri).
 
-For a coding agent, give it the [Rust instructions](AGENTS.md) or the
-[C/C++ instructions](cpp/AGENTS.md) together with a prompt like this one.
+Give a coding agent the [Rust instructions](AGENTS.md) and a prompt like this one.
 
 > Integrate Tukagu following the linked guide. Use my existing product settings,
 > protect export with the export flag, add the verified static SDK to CI, wire
@@ -23,7 +22,8 @@ Run `tukagu update` in the project to update the CLI, Core and SDK together.
 Outside a project it updates only the CLI. To update one component, use
 `tukagu update cli`, `tukagu update core` or `tukagu update sdk`.
 To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
-The SDK version covers Rust, Tauri and CMake.
+The CLI selects the SDK for your project. Rust, Tauri and C/C++ each have
+their own version. For C/C++ projects, use [Tukagu for C and C++](https://github.com/bukdu-group/tukagu-cpp).
 
 With Core 0.7.0 and SDK 0.5.0 or later, `replacement_required` can include
 multiple entries in `result.devices`. Ask the user which device to replace.
