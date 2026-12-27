@@ -147,13 +147,14 @@ Present the method selected by the product.
 | `sso` | Call `client.start_login(open_browser)` on a worker. The synchronous callback receives `&str` and returns `true` if the system browser opened. Avoid reentering the client from the callback. |
 | `activation_key` | Validate the email and key beside their inputs, then call `client.activate_key(email, key)`. Clear sensitive fields on success. |
 | `approved` | Apply the returned `state`. Require an active state before unlocking the UI. If the state is absent, reload and handle the result. |
-| `replacement_required` | Show the message and available device details. Offer cancel. On confirmation, pass the returned token to `client.confirm_replacement(token)` and process the result again. |
+| `replacement_required` | Show device details and offer cancellation. If `devices.len() > 1`, require an explicit choice and call `client.confirm_replacement_for_device(token, &device.id)` after confirmation. Otherwise confirm with `client.confirm_replacement(token)`. Process the returned result again. |
 | Error or unknown result | Keep access closed, show an actionable message and allow retry. |
 
 Prevent duplicate submissions. Keep sign-in URLs, activation keys and
 replacement tokens out of logs and persistent UI storage. For a user-requested
-seat release call `client.deactivate()?` and apply the returned state. Preserve
-the seat on ordinary shutdown.
+device deactivation, call `client.deactivate()?` and apply the returned state.
+With per-seat activation keys, the key stays assigned to the seat. Keep the
+device active on ordinary shutdown.
 
 ## 6. Guard operations and observe changes
 

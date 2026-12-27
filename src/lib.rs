@@ -52,9 +52,17 @@ impl Client {
         self.0
             .request(json!({"op":"activate_key","email":email,"activation_key":activation_key}))
     }
+    /// Confirm a single offered device, including legacy replacement prompts.
     pub fn confirm_replacement(&self, token: &str) -> Result<LicenseActivationResult> {
-        self.0
-            .request(json!({"op":"confirm_replacement","replacement_token":token}))
+        self.0.request(replacement_request(token, None)?)
+    }
+    /// Confirm the user's choice from the devices returned by activation.
+    pub fn confirm_replacement_for_device(
+        &self,
+        token: &str,
+        device_id: &str,
+    ) -> Result<LicenseActivationResult> {
+        self.0.request(replacement_request(token, Some(device_id))?)
     }
     pub fn deactivate(&self) -> Result<LicenseState> {
         self.0.request(json!({"op":"deactivate"}))
@@ -88,5 +96,48 @@ impl Client {
     }
     pub fn eula_accept(&self) -> Result<EulaState> {
         self.0.request(json!({"op":"eula_accept"}))
+    }
+}
+
+fn replacement_request(token: &str, device_id: Option<&str>) -> Result<serde_json::Value> {
+    let mut request = json!({"op":"confirm_replacement","replacement_token":token});
+    if let Some(id) = device_id {
+        if id.trim().is_empty() {
+            return Err(Error("Choose a device to replace.".into()));
+        }
+        request["device_id"] = json!(id);
+    }
+    Ok(request)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn legacy_replacement_omits_device_id() {
+        let result: LicenseActivationResult = serde_json::from_value(json!({
+            "status":"replacement_required","replacement_token":"token","current_device_name":"Office"
+        })).unwrap();
+        assert!(result.devices.is_empty());
+        assert_eq!(result.current_device_name.as_deref(), Some("Office"));
+        assert_eq!(
+            replacement_request("token", None).unwrap(),
+            json!({"op":"confirm_replacement","replacement_token":"token"})
+        );
+    }
+
+    #[test]
+    fn selected_device_uses_its_id_only() {
+        let result: LicenseActivationResult = serde_json::from_value(json!({
+            "status":"replacement_required","replacement_token":"token",
+            "devices":[{"id":"1","name":null},{"id":"2","name":"Office","last_seen_at":null}]
+        }))
+        .unwrap();
+        assert_eq!(
+            replacement_request("token", Some(&result.devices[1].id)).unwrap(),
+            json!({"op":"confirm_replacement","replacement_token":"token","device_id":"2"})
+        );
+        assert!(replacement_request("token", Some(" ")).is_err());
     }
 }

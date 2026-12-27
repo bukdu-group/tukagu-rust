@@ -41,6 +41,14 @@ pub struct LatestDownloadInfo {
     pub url: String,
 }
 
+/// One device offered for replacement on this seat. Use the ID even if names repeat.
+#[derive(Serialize, Deserialize, Clone)]
+pub struct ReplacementDevice {
+    pub id: String,
+    pub name: Option<String>,
+    pub last_seen_at: Option<String>,
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct LicenseActivationResult {
     pub status: String,
@@ -49,6 +57,9 @@ pub struct LicenseActivationResult {
     pub replacement_token: Option<String>,
     pub current_device_name: Option<String>,
     pub current_device_last_seen_at: Option<String>,
+    /// Empty for older cores. Multiple devices require an explicit selection.
+    #[serde(default)]
+    pub devices: Vec<ReplacementDevice>,
 }
 
 /// Application-owned, fully rendered terms. Changing text or version requires consent again.

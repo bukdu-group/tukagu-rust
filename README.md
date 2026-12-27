@@ -25,6 +25,11 @@ Outside a project it updates only the CLI. To update one component, use
 To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
 The SDK version covers Rust, Tauri and CMake.
 
+With Core 0.7.0 and SDK 0.5.0 or later, `replacement_required` can include
+multiple entries in `result.devices`. Ask the user which device to replace.
+On confirmation call `client.confirm_replacement_for_device(token, &device.id)`.
+Use `client.confirm_replacement(token)` for a single device or a legacy prompt.
+
 For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
 absolute path of the directory containing `tukagu.json` before running Cargo.
 

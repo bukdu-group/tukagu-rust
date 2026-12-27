@@ -57,6 +57,10 @@ target_link_libraries(my_app PRIVATE Tukagu::Core)
    `eula_accept` only after explicit agreement. Call `load` on a worker.
    For activation, use `start_login` for browser sign-in or `activate_key` with
    the email and key entered privately. Keep keys out of arguments and logs.
+   For `replacement_required`, show device details and allow cancellation.
+   If multiple `devices` are offered, require an explicit selection. On
+   confirmation send `confirm_replacement` with the `replacement_token` and
+   the selected `device_id`. A single-device prompt accepts just the token.
    Observe `wait_for_change` and forward
    `resume`. Immediately before each paid operation call `require_license`
    or `require_feature` with its feature name. Only proceed on an `ok` response
