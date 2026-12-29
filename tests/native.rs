@@ -1,3 +1,5 @@
+// These tests exercise the production verifier and must never change a developer's simulator settings.
+#![cfg(not(tukagu_dev))]
 use std::{path::PathBuf, time::Duration};
 use tukagu::{Client, Config, Eula, Settings};
 

@@ -76,3 +76,56 @@ your app’s `src/main.rs`, use the relative paths shown above.
 
 [Client API](src/lib.rs) ·
 [EULA template](templates/eula.txt) · [SDK releases](https://github.com/bukdu-group/tukagu-releases/releases)
+
+## Test licensing locally
+
+In the configured project, run `tukagu dev status` first. Use `tukagu dev on`
+and rebuild to link the offline simulator. This works with debug and optimized
+builds. A missing `tukagu-dev.json` selects Production Core. The file lives
+beside `tukagu.json`. Your team decides whether to commit it. It holds only
+simulated settings. Never put credentials in it.
+
+```sh
+tukagu dev on
+tukagu dev reset
+tukagu verify --verbose
+```
+
+Launch the rebuilt app. For first run, accept the test agreement if present,
+then enter `tester@example.test` and one of these Dev Core keys.
+
+| Test activation key | Expected result |
+| --- | --- |
+| `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
+| `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
+| `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
+| `TUKAGU-TEST-LIMIT` | Offer to replace a test laptop and activate only after confirmation |
+| `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
+
+Use any other dummy value to test an invalid key. Never enter a real key.
+For browser testing, select `tukagu dev auth sso` with an unlicensed state
+and open sign-in. The temporary loopback page offers test outcomes, including
+cancellation. It requires no credentials and expires after two minutes.
+
+| Command | Values | Initial setting |
+| --- | --- | --- |
+| `tukagu dev license` | `licensed`, `unlicensed`, `expired`, `revoked` | `unlicensed` |
+| `tukagu dev auth` | `activation-key`, `sso` | `activation-key` |
+| `tukagu dev eula` | `unaccepted`, `accepted` | `unaccepted` |
+| `tukagu dev network` | `online`, `offline` | `online` |
+| `tukagu dev features` | A comma-separated list such as `core,export`, or `--clear` | `core` |
+
+Use `tukagu dev status` to inspect the settings. `tukagu dev reset` restores
+the initial settings and keeps the current build selection. Acceptance and
+activation persist across launches. CLI changes apply to the running Dev
+Core on the next read and through its change listener. Use the app's
+normal reload flow for screens that read consent or activation method once.
+Try `tukagu dev license revoked` during a licensed operation and verify
+that the next protected action is denied. Simulated offline operation keeps
+an existing grant and prevents new activation. No test operation consumes
+a seat or contacts the production service.
+
+**Before distribution**, run `tukagu dev off`, rebuild, perform platform
+signing and run `tukagu register --auto --dry-run` on the final package's
+executable or release folder. Registration checks the actual binary. Changing
+the setting leaves existing binaries unchanged. Never ship a Dev Core build.

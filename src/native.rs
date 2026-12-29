@@ -8,6 +8,16 @@ use std::{
     ptr::{self, NonNull},
 };
 
+// The Dev archive resolves this callback at link time. The compiled path
+// works when launching a bundled application outside its checkout.
+#[cfg(tukagu_dev)]
+#[no_mangle]
+pub extern "C" fn tukagu_dev_config_path() -> *const c_char {
+    concat!(env!("TUKAGU_PROJECT"), "/tukagu-dev.json\0")
+        .as_ptr()
+        .cast()
+}
+
 type Open = unsafe extern "C" fn(*mut c_void, *const c_char) -> i32;
 extern "C" {
     fn tukagu_abi_version() -> u32;

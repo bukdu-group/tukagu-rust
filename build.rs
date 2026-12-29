@@ -17,6 +17,11 @@ fn main() {
     };
     // SDK examples embed the public files from the same app as the core pin.
     println!("cargo:rustc-env=TUKAGU_PROJECT={}", project.display());
+    println!(
+        "cargo:rerun-if-changed={}",
+        project.join("tukagu-dev.json").display()
+    );
+    println!("cargo:rustc-check-cfg=cfg(tukagu_dev)");
     let pin = project.join("tukagu.json");
     assert!(
         pin.is_file(),
@@ -29,7 +34,7 @@ fn main() {
     let verified = Command::new("tukagu")
         .arg("verify")
         .arg(&project)
-        .args(["--abi", "3", "--target", &target, "--print-path"])
+        .args(["--abi", "3", "--target", &target, "--format", "json"])
         .output()
         .expect("Install the signed Tukagu CLI on PATH from https://tukagu.com/developers/#cli");
     assert!(
@@ -38,9 +43,15 @@ fn main() {
         project.display(),
         String::from_utf8_lossy(&verified.stderr)
     );
-    let path = std::str::from_utf8(&verified.stdout)
-        .expect("Invalid Core path")
-        .trim_end();
+    let report: serde_json::Value =
+        serde_json::from_slice(&verified.stdout).expect("Expected JSON from tukagu verify");
+    assert_eq!(report["verified"], true, "Core has not been verified");
+    match report["mode"].as_str() {
+        Some("prod") => {}
+        Some("dev") => println!("cargo:rustc-cfg=tukagu_dev"),
+        _ => panic!("Missing or invalid Tukagu mode"),
+    }
+    let path = report["core_path"].as_str().expect("Invalid Core path");
     let out = PathBuf::from(path);
     assert!(
         out.is_absolute() && !path.contains(['\n', '\r']) && out.is_dir(),
