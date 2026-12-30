@@ -222,11 +222,15 @@ questions about signatures for the selected version.
 
 ## Test licensing locally
 
-In the configured project, run `tukagu dev status` first. Use `tukagu dev on`
-and rebuild to link the offline simulator. This works with debug and optimized
-builds. A missing `tukagu-dev.json` selects Production Core. The file lives
-beside `tukagu.json`. Your team decides whether to commit it. It holds only
-simulated settings. Never put credentials in it.
+Run `tukagu dev on` to set `"mode": "dev"` in `tukagu.json` and rebuild to link
+the offline simulator. Run `tukagu dev off` to set `"mode": "prod"`. A missing
+mode selects Production Core. These choices apply to both debug and optimized
+builds. Projects upgrading from the old `enabled` flag must run `tukagu dev on`
+once to select Dev Core.
+
+Runtime scenarios live in `tukagu-dev.json` beside `tukagu.json`. An absent
+file uses the initial settings. Scenario changes need no rebuild. Your team
+decides whether to commit this file. Never put credentials in it.
 
 ```sh
 tukagu dev on

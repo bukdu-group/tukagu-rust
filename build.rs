@@ -17,10 +17,6 @@ fn main() {
     };
     // SDK examples embed the public files from the same app as the core pin.
     println!("cargo:rustc-env=TUKAGU_PROJECT={}", project.display());
-    println!(
-        "cargo:rerun-if-changed={}",
-        project.join("tukagu-dev.json").display()
-    );
     println!("cargo:rustc-check-cfg=cfg(tukagu_dev)");
     let pin = project.join("tukagu.json");
     assert!(
