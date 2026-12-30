@@ -243,6 +243,12 @@ operational errors in a visible status area. Never render raw diagnostics,
 tokens or key material. Time values are Unix seconds except `last_seen_at`
 (ISO 8601). Format times in the user's time zone.
 
+Activation keys are case-insensitive. Accept typed and pasted keys in any
+letter case. On submission, trim surrounding whitespace and map ASCII
+`a`–`z` to `A`–`Z` in the key only. Preserve separators and the user's
+original input after a failed attempt. Use the same path for test and
+production keys. Leave the email, device IDs and replacement tokens unchanged.
+
 | Trigger | Default presentation and actions |
 | --- | --- |
 | Startup | Show “Checking license…” only while pending. If the app supplies terms, resolve them first. Avoid flashing the activation form before the initial result. |
@@ -290,6 +296,8 @@ tukagu verify --verbose
 
 Launch the rebuilt app. For first run, accept the test agreement if present,
 then enter `tester@example.test` and one of these Dev Core keys.
+Activation keys are case-insensitive. Try `tukagu-test-success` and
+`TuKaGu-TeSt-LiMiT` to check lowercase and mixed-case input.
 
 | Test activation key | Expected result |
 | --- | --- |
@@ -301,24 +309,34 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.
-For browser testing, select `tukagu dev auth sso` with an unlicensed state
+
+Use `tukagu set` with one or more options. It validates the whole command and
+writes `tukagu-dev.json` once. Omitted settings and the build mode stay unchanged.
+Use `--project DIR` to target a different checkout.
+
+```sh
+tukagu set --eula accepted --license unlicensed
+tukagu set --license licensed --network offline --features core,export
+```
+
+| Option | Values | Initial setting |
+| --- | --- | --- |
+| `--eula` | `unaccepted`, `accepted` | `unaccepted` |
+| `--license` | `licensed`, `unlicensed`, `expired`, `revoked` | `unlicensed` |
+| `--auth` | `activation-key`, `sso` | `activation-key` |
+| `--network` | `online`, `offline` | `online` |
+| `--features` | Comma-separated list such as `core,export`. Use `--features=` to clear the list. | `core` |
+
+For browser testing, run `tukagu set --auth sso --license unlicensed --network online`
 and open sign-in. The temporary loopback page offers test outcomes, including
 cancellation. It requires no credentials and expires after two minutes.
-
-| Command | Values | Initial setting |
-| --- | --- | --- |
-| `tukagu dev license` | `licensed`, `unlicensed`, `expired`, `revoked` | `unlicensed` |
-| `tukagu dev auth` | `activation-key`, `sso` | `activation-key` |
-| `tukagu dev eula` | `unaccepted`, `accepted` | `unaccepted` |
-| `tukagu dev network` | `online`, `offline` | `online` |
-| `tukagu dev features` | A comma-separated list such as `core,export`, or `--clear` | `core` |
 
 Use `tukagu dev status` to inspect the settings. `tukagu dev reset` restores
 the initial settings and keeps the current build selection. Acceptance and
 activation persist across launches. CLI changes apply to the running Dev
 Core on the next read and through its change listener. Use the app's
 normal reload flow for screens that read consent or activation method once.
-Try `tukagu dev license revoked` during a licensed operation and verify
+Try `tukagu set --license revoked` during a licensed operation and verify
 that the next protected action is denied. Simulated offline operation keeps
 an existing grant and prevents new activation. No test operation consumes
 a seat or contacts the production service.
