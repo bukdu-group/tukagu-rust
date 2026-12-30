@@ -47,22 +47,25 @@ impl Drop for Native {
 }
 
 fn message(e: impl std::fmt::Display) -> Error {
-    Error(e.to_string())
+    Error::new("invalid_response", e.to_string())
 }
 
 unsafe fn decode<T: DeserializeOwned>(p: *mut c_char) -> Result<T> {
     if p.is_null() {
-        return Err(Error("Missing native response.".into()));
+        return Err(Error::new("invalid_response", "Missing native response."));
     }
     let data = unsafe { CStr::from_ptr(p) }.to_bytes().to_vec();
     unsafe { tukagu_free(p) };
-    let mut envelope: Value = serde_json::from_slice(&data).map_err(message)?;
-    if let Some(error) = envelope.get("error").and_then(Value::as_str) {
-        return Err(Error(error.into()));
+    decode_envelope(serde_json::from_slice(&data).map_err(message)?)
+}
+
+fn decode_envelope<T: DeserializeOwned>(mut envelope: Value) -> Result<T> {
+    if envelope.get("error").is_some() {
+        return Err(serde_json::from_value(envelope).map_err(message)?);
     }
     let value = envelope
         .get_mut("ok")
-        .ok_or_else(|| Error("Invalid native response.".into()))?
+        .ok_or_else(|| Error::new("invalid_response", "Invalid native response."))?
         .take();
     serde_json::from_value(value).map_err(message)
 }
@@ -89,12 +92,13 @@ impl Native {
         // The static ABI accepts a borrowed NUL-terminated UTF-8 configuration.
         unsafe {
             if tukagu_abi_version() != 3 {
-                return Err(Error("Expected Tukagu ABI 3.".into()));
+                return Err(Error::new("abi_mismatch", "Expected Tukagu ABI 3."));
             }
             let mut handle = ptr::null_mut();
             decode::<()>(tukagu_create(args.as_ptr(), &mut handle))?;
             Ok(Self {
-                handle: NonNull::new(handle).ok_or_else(|| Error("Invalid core handle.".into()))?,
+                handle: NonNull::new(handle)
+                    .ok_or_else(|| Error::new("invalid_response", "Invalid core handle."))?,
             })
         }
     }
@@ -129,5 +133,29 @@ impl Native {
                 ctx,
             ))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn errors_preserve_retry_data_across_native_and_tauri_boundaries() {
+        let failure =
+            decode_envelope::<()>(json!({"error":"Occupied", "code":"device_slot_occupied",
+            "retryable":true, "details":{"available_at":1800000000}}))
+            .unwrap_err();
+        assert_eq!(failure.to_string(), "Occupied");
+        assert_eq!(
+            serde_json::to_value(&failure).unwrap(),
+            json!({"message":"Occupied",
+            "code":"device_slot_occupied","retryable":true,"details":{"available_at":1800000000}})
+        );
+        let old = decode_envelope::<()>(json!({"error":"old"})).unwrap_err();
+        assert_eq!(old.code, "operation_failed");
+        assert!(!old.retryable);
+        assert!(decode_envelope::<()>(json!({"error":false, "ok":null})).is_err());
     }
 }

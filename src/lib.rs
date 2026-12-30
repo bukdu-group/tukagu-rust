@@ -8,11 +8,36 @@ pub use types::*;
 /// Copy this template into the host, edit it and replace every placeholder.
 pub const EULA_TEMPLATE: &str = include_str!("../templates/eula.txt");
 
-#[derive(Debug)]
-pub struct Error(String);
+/// Machine-readable failure. Use the code for decisions and the message for diagnostics.
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub struct Error {
+    #[serde(default = "default_code")]
+    pub code: String,
+    #[serde(alias = "error")]
+    pub message: String,
+    #[serde(default)]
+    pub retryable: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub details: Option<serde_json::Value>,
+}
+
+fn default_code() -> String {
+    "operation_failed".into()
+}
+
+impl Error {
+    pub fn new(code: &str, message: impl Into<String>) -> Self {
+        Self {
+            code: code.into(),
+            message: message.into(),
+            retryable: false,
+            details: None,
+        }
+    }
+}
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.message)
     }
 }
 impl std::error::Error for Error {}
@@ -87,7 +112,7 @@ impl Client {
     /// One listener per client. Intermediate updates can be coalesced.
     pub fn wait_for_change(&self, timeout: Duration) -> Result<Option<LicenseState>> {
         let timeout_ms = u32::try_from(timeout.as_millis())
-            .map_err(|_| Error("Timeout exceeds u32 milliseconds.".into()))?;
+            .map_err(|_| Error::new("invalid_timeout", "Timeout exceeds u32 milliseconds."))?;
         self.0
             .request(json!({"op":"wait_for_change","timeout_ms":timeout_ms}))
     }
@@ -103,7 +128,7 @@ fn replacement_request(token: &str, device_id: Option<&str>) -> Result<serde_jso
     let mut request = json!({"op":"confirm_replacement","replacement_token":token});
     if let Some(id) = device_id {
         if id.trim().is_empty() {
-            return Err(Error("Choose a device to replace.".into()));
+            return Err(Error::new("invalid_device", "Choose a device to replace."));
         }
         request["device_id"] = json!(id);
     }

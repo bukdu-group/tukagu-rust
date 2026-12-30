@@ -220,6 +220,56 @@ checks that passed and any missing inputs or unverified scenarios. Use
 `.tukagu/rust/src/lib.rs` and `.tukagu/rust/src/types.rs` to resolve
 questions about signatures for the selected version.
 
+## Default licensing layouts
+
+Build these screens in the host's UI toolkit. Reuse existing screens and
+branding when customized. Use one activation panel with an optional app
+icon, heading, short explanation, controls and a primary action. Use a wider
+scrollable panel for terms and devices. Keep actions reachable on small
+windows, support keyboard navigation and screen readers, and localize labels
+and dates. Hide optional purchase, renewal, upgrade, download and support
+links unless the product supplies trusted destinations.
+
+Read `LicenseState.license_code.as_deref()` and `LicenseActivationResult.status`.
+Handle `tukagu::Error` via `code`, `retryable` and optional `details`. Read
+`details["available_at"]` as an optional integer. Keep blocking work off the UI thread.
+
+Use the latest native state to choose the view. A failed request can leave a
+valid license active. Recheck the cached state after a denial and apply a
+newer event before showing a conflicting form error. Never use display codes
+to grant access. Disable duplicate submissions. Show field errors beside
+the input, associate them with that control and clear them on edit. Keep
+operational errors in a visible status area. Never render raw diagnostics,
+tokens or key material. Time values are Unix seconds except `last_seen_at`
+(ISO 8601). Format times in the user's time zone.
+
+| Trigger | Default presentation and actions |
+| --- | --- |
+| Startup | Show “Checking license…” only while pending. If the app supplies terms, resolve them first. Avoid flashing the activation form before the initial result. |
+| First or changed EULA | Show app, publisher, version, scrollable agreement and any change summary above it. **Agree** saves explicit acceptance. **Quit** or return to the free area on decline. Save or load failed? Keep the gate closed and offer **Retry**. |
+| `unlicensed` with `activation_key` | “Welcome to {app}”, email and activation key fields, **Activate license**, optional **Purchase license**. Keep entries on a failed attempt and clear secrets on success. |
+| `invalid_email`, `email_mismatch`, `invalid_activation_key` | Mark the email for email errors. For an invalid pair show “Check your email and activation key” beside the key. Do not infer which credential exists. |
+| `unlicensed` with `sso` | **Sign in via browser** opens the system browser once. While pending show “Finish signing in in your browser”. Offer another attempt after cancellation, rejection or timeout. Do not start overlapping sessions. |
+| `license_not_found` | “No license found for this account.” Offer **Use another account** and optional **Purchase license**. |
+| `replacement_required` | “Device limit reached”. Show radio rows with name, short ID, last active date and **Offline access expires**. Use “Unknown” for missing dates. Start with no selection. Explain that the selected device will be deactivated. Enable **Move license to this computer** only after selection. Submit its full ID and the current token once. **Cancel** discards both. |
+| `device_slot_occupied` | Explain that offline access can keep a slot occupied. Show the local retry time from `details.available_at`, or offer support if unknown. Keep the existing activation intact and offer another device or **Try again**. |
+| `device_list_changed`, `replacement_token_invalid`, `replacement_token_expired` | Discard the choice and token. Offer **Start activation again** to obtain a fresh list. |
+| `approved`, `licensed`, `licensed_offline` | Enter the application when the native license is active. Skip a success dialog. When offline access is nearly over, show a dismissible deadline notice with **Check license again**. |
+| `offline_access_expired` | “Connect to refresh your license.” Show the deadline if known, then **Check license again**. |
+| `network_unavailable`, `request_timeout`, `temporary_failure`, `rate_limited` | Keep the current form or valid working state. Explain the interruption and allow retry when appropriate. Avoid automatic retry loops. |
+| `license_expired` | “Your license has expired.” Offer **Renew license** and **Check license again**. Only show a subscription date if explicitly known. |
+| `license_revoked` | “This device is no longer authorized.” Offer **Activate another license** or **Contact support**. |
+| `feature_unavailable` | Explain the missing feature near that action, with **Upgrade** and **Close**. Leave other licensed work available. |
+| License lost while running | Stop new protected operations. Preserve unsaved work, use the app's safe stopping policy and show the relevant recovery action. |
+| `unregistered_build`, `invalid_signature`, `build_revoked`, `build_verification_failed` | Explain that this build could not be verified. Offer **Get official version** and **Quit**. Never offer a verification bypass. |
+| License settings | Show license state, enabled features and offline deadline. **Deactivate this device** requires a confirmation naming the device. Stay active until confirmed by Core. |
+| Unknown status or error | Keep protected work gated unless a current native guard succeeds. Show a short generic failure with **Retry** or **Contact support**. Never guess the reason from English text. |
+
+Test the flows below with Dev Core. Also test a stale selection, a missing
+deadline, duplicate device names, an unknown code, and expiry during work
+using controlled responses in UI tests. Verify production build failures
+separately. The simulator does not verify executables.
+
 ## Test licensing locally
 
 Run `tukagu dev on` to set `"mode": "dev"` in `tukagu.json` and rebuild to link
@@ -247,6 +297,7 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
 | `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
+| `TUKAGU-TEST-OCCUPIED` | Show a slot occupied by an offline device, with a retry time one hour from now |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.

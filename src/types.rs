@@ -4,6 +4,8 @@ use std::path::PathBuf;
 #[derive(Serialize, Deserialize, Clone)]
 pub struct LicenseState {
     pub is_licensed: bool,
+    /// Stable presentation code. Authorization still requires the native guard.
+    pub license_code: Option<String>,
     pub license_status: Option<String>,
     pub heartbeat_frequency: i64,
     pub next_check_at: Option<i64>,

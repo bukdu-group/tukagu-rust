@@ -79,6 +79,10 @@ your app’s `src/main.rs`, use the relative paths shown above.
 [Client API](src/lib.rs) ·
 [EULA template](templates/eula.txt) · [SDK releases](https://github.com/bukdu-group/tukagu-releases/releases)
 
+Use the [default licensing layouts](AGENTS.md#default-licensing-layouts)
+to implement the screens in your application. Choose the view using the
+activation status, license code and structured error fields.
+
 ## Test licensing locally
 
 Run `tukagu dev on` to set `"mode": "dev"` in `tukagu.json` and rebuild to link
@@ -106,6 +110,7 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
 | `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
+| `TUKAGU-TEST-OCCUPIED` | Show a slot occupied by an offline device, with a retry time one hour from now |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.
