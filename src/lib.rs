@@ -131,9 +131,14 @@ mod tests {
     fn selected_device_uses_its_id_only() {
         let result: LicenseActivationResult = serde_json::from_value(json!({
             "status":"replacement_required","replacement_token":"token",
-            "devices":[{"id":"1","name":null},{"id":"2","name":"Office","last_seen_at":null}]
+            "devices":[{"id":"1","name":null},{"id":"2","name":"Office","offline_until":1800000000}]
         }))
         .unwrap();
+        assert_eq!(result.devices[0].offline_until, None);
+        assert_eq!(
+            serde_json::to_value(&result).unwrap()["devices"][1]["offline_until"],
+            1800000000
+        );
         assert_eq!(
             replacement_request("token", Some(&result.devices[1].id)).unwrap(),
             json!({"op":"confirm_replacement","replacement_token":"token","device_id":"2"})

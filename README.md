@@ -26,7 +26,9 @@ The CLI selects the SDK for your project. Rust, Tauri and C/C++ each have
 their own version. Setup downloads signed SDK archives from [Tukagu releases](https://github.com/bukdu-group/tukagu-releases/releases).
 
 With Core 0.7.0 and SDK 0.5.0 or later, `replacement_required` can include
-multiple entries in `result.devices`. Ask the user which device to replace.
+multiple entries in `result.devices`. Show a table with device names, short
+IDs and local offline expiration times. `device.offline_until` is in Unix
+seconds. Show “Unknown” for `None`. Ask the user which device to deactivate.
 On confirmation call `client.confirm_replacement_for_device(token, &device.id)`.
 Use `client.confirm_replacement(token)` for a single device or a legacy prompt.
 
@@ -103,7 +105,7 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
-| `TUKAGU-TEST-LIMIT` | Offer to replace a test laptop and activate only after confirmation |
+| `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.

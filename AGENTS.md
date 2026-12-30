@@ -149,7 +149,7 @@ Present the method selected by the product.
 | `sso` | Call `client.start_login(open_browser)` on a worker. The synchronous callback receives `&str` and returns `true` if the system browser opened. Avoid reentering the client from the callback. |
 | `activation_key` | Validate the email and key beside their inputs, then call `client.activate_key(email, key)`. Clear sensitive fields on success. |
 | `approved` | Apply the returned `state`. Require an active state before unlocking the UI. If the state is absent, reload and handle the result. |
-| `replacement_required` | Show device details and offer cancellation. If `devices.len() > 1`, require an explicit choice and call `client.confirm_replacement_for_device(token, &device.id)` after confirmation. Otherwise confirm with `client.confirm_replacement(token)`. Process the returned result again. |
+| `replacement_required` | Show a device table with names, short IDs and local offline expiration times (`offline_until` in Unix seconds, or “Unknown” if missing or null). Allow cancellation. If `devices.len() > 1`, require an explicit choice and call `client.confirm_replacement_for_device(token, &device.id)` after confirmation. Otherwise confirm with `client.confirm_replacement(token)`. Process the returned result again. |
 | Error or unknown result | Keep access closed, show an actionable message and allow retry. |
 
 Prevent duplicate submissions. Keep sign-in URLs, activation keys and
@@ -246,7 +246,7 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
-| `TUKAGU-TEST-LIMIT` | Offer to replace a test laptop and activate only after confirmation |
+| `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.

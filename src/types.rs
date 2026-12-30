@@ -47,6 +47,8 @@ pub struct ReplacementDevice {
     pub id: String,
     pub name: Option<String>,
     pub last_seen_at: Option<String>,
+    /// End of this device's offline access in Unix seconds, if known.
+    pub offline_until: Option<i64>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
