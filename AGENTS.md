@@ -310,13 +310,13 @@ Activation keys are case-insensitive. Try `tukagu-test-success` and
 
 Use any other dummy value to test an invalid key. Never enter a real key.
 
-Use `tukagu set` with one or more options. It validates the whole command and
+Use `tukagu dev set` with one or more options. It validates the whole command and
 writes `tukagu-dev.json` once. Omitted settings and the build mode stay unchanged.
 Use `--project DIR` to target a different checkout.
 
 ```sh
-tukagu set --eula accepted --license unlicensed
-tukagu set --license licensed --network offline --features core,export
+tukagu dev set --eula accepted --license unlicensed
+tukagu dev set --license licensed --network offline --features core,export
 ```
 
 | Option | Values | Initial setting |
@@ -327,7 +327,7 @@ tukagu set --license licensed --network offline --features core,export
 | `--network` | `online`, `offline` | `online` |
 | `--features` | Comma-separated list such as `core,export`. Use `--features=` to clear the list. | `core` |
 
-For browser testing, run `tukagu set --auth sso --license unlicensed --network online`
+For browser testing, run `tukagu dev set --auth sso --license unlicensed --network online`
 and open sign-in. The temporary loopback page offers test outcomes, including
 cancellation. It requires no credentials and expires after two minutes.
 
@@ -336,7 +336,7 @@ the initial settings and keeps the current build selection. Acceptance and
 activation persist across launches. CLI changes apply to the running Dev
 Core on the next read and through its change listener. Use the app's
 normal reload flow for screens that read consent or activation method once.
-Try `tukagu set --license revoked` during a licensed operation and verify
+Try `tukagu dev set --license revoked` during a licensed operation and verify
 that the next protected action is denied. Simulated offline operation keeps
 an existing grant and prevents new activation. No test operation consumes
 a seat or contacts the production service.
