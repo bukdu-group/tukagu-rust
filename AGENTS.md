@@ -304,7 +304,7 @@ Activation keys are case-insensitive. Try `tukagu-test-success` and
 | `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
-| `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
+| `TUKAGU-TEST-LIMIT` | Select Test laptop to see the retry time for its remaining hour of offline access. Then select Test desktop to transfer immediately |
 | `TUKAGU-TEST-OCCUPIED` | Show a slot occupied by an offline device, with a retry time one hour from now |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
